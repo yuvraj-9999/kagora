@@ -1,70 +1,80 @@
+
 import { agent } from "./agents/agent.js";
 import { buildContext } from "./context/context.manager.js";
-import { createConversation, getConversationById, addMessage } from "../modules/conversations/conversation.service.js";
+import {
+    createConversation,
+    getConversationById,
+    addMessage,
+} from "../modules/conversations/conversation.service.js";
 import { summarizationQueue } from "./jobs/summarization.queue.js";
 
-export const runAI = async (message, userId, conversationId) => {
-
+export const runAI = async (
+    message,
+    userId,
+    conversationId,
+    { onChunk } = {}
+) => {
     let conversation;
 
-    if(conversationId){
-        
-        conversation = await getConversationById(userId ,conversationId);
+    if (conversationId) {
+        conversation = await getConversationById(userId, conversationId);
 
-        if(!conversation){
+        if (!conversation) {
             throw new Error("Conversation not found");
-        } 
+        }
     } else {
         conversation = await createConversation(userId, message);
         conversationId = conversation._id;
     }
 
+    await addMessage(conversationId, userId, {
+        role: "user",
+        content: message,
+    });
 
-    await addMessage(
-        conversationId,
-        userId,
-        {
-            role: "user",
-            content: message,
-        },
+    const { messages, needsCompaction } = await buildContext(
+        conversation,
+        message
     );
-    
-    const { messages, needsCompaction } = await buildContext(conversation, message);
-    
-    const result = await agent.invoke(
+
+    const stream = await agent.stream(
+        { messages },
         {
-            messages,
-        },
-        {
-            context: {
-                userId,
-            },
+            context: { userId },
+            streamMode: "messages",
         }
     );
 
-    const assistantResponse = result.messages[result.messages.length - 1];
+    let fullResponse = "";
+
+    for await (const [chunk] of stream) {
+        if (typeof chunk.content !== "string" || !chunk.content) {
+            continue;
+        }
+
+        fullResponse += chunk.content;
+
+        if (onChunk) {
+            await onChunk(chunk.content);
+        }
+    }
 
     const assistantMessage = {
         role: "assistant",
-        content: assistantResponse.content,
+        content: fullResponse,
     };
 
-    await addMessage(
-        conversationId,
-        userId,
-        assistantMessage
-    );
+    await addMessage(conversationId, userId, assistantMessage);
 
-    if(needsCompaction){
+    if (needsCompaction) {
         await summarizationQueue.add("summarize-conversation", {
             conversationId: conversationId.toString(),
             userId: userId.toString(),
-        }
-    );
+        });
     }
 
-return {
-    conversationId,
-    message: assistantMessage,
-};
+    return {
+        conversationId,
+        message: assistantMessage,
+    };
 };
