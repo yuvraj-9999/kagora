@@ -55,12 +55,12 @@ export const deleteConversation = async (userId, conversationId) => {
     };
 };
 
-export const updateConversationSummary = async ( conversationId, userId, summary, summaryUpToMessageId ) => {
+export const updateConversationSummary = async ( conversationId, userId, expectedSummaryUpToMessageId, summary, summaryUpToMessageId ) => {
     const conversation = await conversationRepository.findById( userId, conversationId )
 
     if(!conversation){
         throw new Error("Conversation not found");
     }
 
-    return conversationRepository.updateSummary(conversationId, summary, summaryUpToMessageId );
+    return conversationRepository.updateSummary(conversationId, summary, expectedSummaryUpToMessageId, summaryUpToMessageId );
 };

@@ -49,5 +49,15 @@ Return ONLY the updated summary.
         prompt
     );
 
+    const finishReason = response.response_metadata?.finish_reason;
+
+    if(finishReason == "length"){
+        throw new Error("Comversation summary was truncated because it reached the output token limit.");
+    }
+
+    if(typeof response.content !== "string" || !response.content.trim()){
+        throw new Error("Conversation summarizer returned an empty or invalid response.");
+    }
+
     return response.content.trim();
 };

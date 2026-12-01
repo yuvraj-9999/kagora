@@ -34,10 +34,18 @@ export const remove = async (conversationId) => {
     return Conversation.findByIdAndDelete(conversationId);
 };
 
-export const updateSummary = async (conversationId, summary, summaryUpToMessageId) => {
-    return Conversation.findByIdAndUpdate(
-        conversationId,
-        { summary, summaryUpToMessageId, },
-        { returnDocument: "after" },
+export const updateSummary = async (conversationId,expectedSummaryUpToMessageId,summary,summaryUpToMessageId) => {
+    return Conversation.findOneAndUpdate(
+        {
+            _id: conversationId,
+            summaryUpToMessageId: expectedSummaryUpToMessageId,
+        },
+        {
+            summary,
+            summaryUpToMessageId,
+        },
+        {
+            returnDocument: "after",
+        }
     );
 };

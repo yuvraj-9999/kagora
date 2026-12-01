@@ -1,6 +1,10 @@
+
 import { Worker } from "bullmq";
 import { bullmqConnection } from "../../integrations/redis/bullmq.connection.js";
-import { getConversationById, updateConversationSummary } from "../../modules/conversations/conversation.service.js";
+import {
+    getConversationById,
+    updateConversationSummary,
+} from "../../modules/conversations/conversation.service.js";
 import { selectSummaryBatch } from "../context/context.manager.js";
 import { generateSummary } from "../context/summarizer.js";
 
@@ -9,54 +13,45 @@ export const summarizationWorker = new Worker(
     async (job) => {
         const { conversationId, userId } = job.data;
 
-        const conversation = await getConversationById(
-            conversationId,
-            userId
-        );
+        while (true) {
+            const conversation = await getConversationById(
+                userId,
+                conversationId
+            );
 
-        
-        const batch = await selectSummaryBatch(
-            conversation.messages,
-            conversation.summaryUpToMessageId
-        );
+            const batch = await selectSummaryBatch(
+                conversation.messages,
+                conversation.summaryUpToMessageId
+            );
 
-    
-        if (batch.messages.length === 0) {
-            return;
-        }
-
-        const summaryMessages = batch.messages.map((message) => {
-            if (message.role === "user") {
-                return {
-                    role: "user",
-                    content: message.content,
-                };
+            if (batch.messages.length === 0) {
+                break;
             }
 
-            return {
-                role: "assistant",
+            const summaryMessages = batch.messages.map((message) => ({
+                role: message.role,
                 content: message.content,
-            };
-        });
+            }));
 
-        
+            const summary = await generateSummary(
+                conversation.summary,
+                summaryMessages
+            );
 
-        const summary = await generateSummary(
-            conversation.summary,
-            summaryMessages
-        );
+            const updatedConversation = await updateConversationSummary(
+                conversationId,
+                userId,
+                conversation.summaryUpToMessageId,
+                summary,
+                batch.lastMessageId,
+            );
 
-        
-
-        await updateConversationSummary(
-            conversationId,
-            userId,
-            summary,
-            batch.lastMessageId,
-        );
-
-        
-
+            if (!updatedConversation) {
+                throw new Error(
+                    "Summary update conflict: conversation summary was updated by another job."
+                );
+            }
+        }
     },
     {
         connection: bullmqConnection,

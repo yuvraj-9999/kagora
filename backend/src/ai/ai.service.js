@@ -1,5 +1,5 @@
 import { agent } from "./agents/agent.js";
-import { buildContext, selectRecentMessages } from "./context/context.manager.js";
+import { buildContext } from "./context/context.manager.js";
 import { createConversation, getConversationById, addMessage } from "../modules/conversations/conversation.service.js";
 import { summarizationQueue } from "./jobs/summarization.queue.js";
 
@@ -9,7 +9,7 @@ export const runAI = async (message, userId, conversationId) => {
 
     if(conversationId){
         
-        conversation = await getConversationById(conversationId, userId);
+        conversation = await getConversationById(userId ,conversationId);
 
         if(!conversation){
             throw new Error("Conversation not found");
@@ -59,7 +59,8 @@ export const runAI = async (message, userId, conversationId) => {
         await summarizationQueue.add("summarize-conversation", {
             conversationId: conversationId.toString(),
             userId: userId.toString(),
-        });
+        }
+    );
     }
 
 return {
