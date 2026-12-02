@@ -1,6 +1,6 @@
 import * as userRepository from "../users/user.repository.js"
 import { hashPassword, comparePassword} from "./auth.password.js"
-import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from "./auth.tokens.js";
+import { generateAccessToken, generateRefreshToken, verifyRefreshToken, hashRefreshToken, compareRefreshToken } from "./auth.tokens.js";
 import crypto from "crypto";
 import env from "../../config/env.js";
 import { sendPasswordResetEmail, sendVerificationEmail } from "../../integrations/email/resend.js";
@@ -76,7 +76,7 @@ export const login = async ({ email, password }) => {
     const accessToken = generateAccessToken(user._id);
     const refreshToken = generateRefreshToken(user._id);
 
-    const hashedRefreshToken = await hashPassword(refreshToken);
+    const hashedRefreshToken = hashRefreshToken(refreshToken);
 
     await userRepository.updateRefreshToken(user._id, hashedRefreshToken);
 
@@ -107,7 +107,7 @@ export const refresh = async ({ refreshToken }) => {
     throw new AppError("Invalid refresh token", 401);
    }
 
-   const isTokenValid = await comparePassword(refreshToken, user.refreshToken);
+   const isTokenValid = compareRefreshToken(refreshToken, user.refreshToken);
 
    if(!isTokenValid){
     throw new AppError("Invalid refresh token", 401);
@@ -116,7 +116,7 @@ export const refresh = async ({ refreshToken }) => {
    const newAccessToken = generateAccessToken(user._id);
    const newRefreshToken = generateRefreshToken(user._id);
 
-   const hashedRefreshToken = await hashPassword(newRefreshToken);
+   const hashedRefreshToken = hashRefreshToken(newRefreshToken);
 
    await userRepository.updateRefreshToken(
     user._id,

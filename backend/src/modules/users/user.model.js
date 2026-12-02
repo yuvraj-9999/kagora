@@ -32,6 +32,7 @@ const userSchema = new mongoose.Schema(
         refreshToken: {
             type: String,
             default: null,
+            select: false,
         },
 
         avatar: {
@@ -47,21 +48,25 @@ const userSchema = new mongoose.Schema(
         emailVerificationToken: {
             type: String,
             default: null,
+            select: false,
         },
 
         emailVerificationExpires: {
             type: Date,
             default: null,
+            select: false,
         },
 
         passwordResetToken: {
             type: String,
             default: null,
+            select: false,
         },
 
         passwordResetExpires: {
             type: Date,
             default: null,
+            select: false,
         },
 
 

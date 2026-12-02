@@ -1,8 +1,20 @@
 import { runAI } from "./ai.service.js";
 
 export const runAIController = async (req, res, next) => {
-    try {
-        const { message, conversationId } = req.validated;
+    const abortController = new AbortController();
+    let clientDisconnected = false;
+
+    const handleClose = () => {
+        if (!res.writableEnded) {
+            clientDisconnected = true;
+            abortController.abort();
+        }
+    };
+
+    res.on("close", handleClose);
+
+    const initSSE = () => {
+        if (res.headersSent || clientDisconnected) return;
 
         res.status(200);
         res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
@@ -11,53 +23,70 @@ export const runAIController = async (req, res, next) => {
         res.setHeader("X-Accel-Buffering", "no");
 
         res.flushHeaders();
+    };
 
-        let clientDisconnected = false;
+    const sendEvent = (event, data) => {
+        if (clientDisconnected || res.writableEnded) return;
 
-        res.on("close", () => {
-            if(!res.writeableEnded){
-                clientDisconnected = true;
-            }
-        });
+        res.write(`event: ${event}\n`);
+        res.write(`data: ${JSON.stringify(data)}\n\n`);
+    };
 
-        const sendEvent = (event, data) => {
-            if(clientDisconnected || res.writeableEnded) return;
+    const sendToken = (content) => {
+        if (clientDisconnected || res.writableEnded) return;
 
-            res.write(`event: ${event}\n`);
-            res.write(`data: ${JSON.stringify(data)}\n\n`);
-        };
+        const normalized = content.replace(/\r\n?/g, "\n");
+        const dataLines = normalized
+            .split("\n")
+            .map((line) => `data: ${line}`)
+            .join("\n");
+
+        res.write(`event: token\n${dataLines}\n\n`);
+    };
+
+    try {
+        const { message, conversationId } = req.validated;
 
         const result = await runAI(message, req.user.id, conversationId, {
+            signal: abortController.signal,
+            onReady: initSSE,
             onChunk: (content) => {
-                if (!clientDisconnected && !res.writableEnded) {
-                res.write(`event: token\n`);
-                res.write(`data: ${content}\n\n`);
-            }
-        },
+                sendToken(content);
+            },
         });
 
-       sendEvent("done", {
-            conversationId: result.conversationId,
-            message: result.message,
-        });
+        if (!result.aborted && !clientDisconnected) {
+            sendEvent("done", {
+                conversationId: result.conversationId,
+                message: result.message,
+            });
+        }
 
         if (!res.writableEnded) {
             res.end();
         }
-
     } catch (error) {
-        if (res.headersSent) {
+        if (abortController.signal.aborted) {
             if (!res.writableEnded) {
-                res.write(
-                    `event: error\ndata: ${JSON.stringify({
-                        message: "Failed to generate response.",
-                    })}\n\n`
-                );
+                res.end();
+            }
+            return;
+        }
+
+        if (res.headersSent) {
+            if (!res.writableEnded && !clientDisconnected) {
+                sendEvent("error", {
+                    message: error.isOperational
+                        ? error.message
+                        : "Failed to generate response.",
+                });
                 res.end();
             }
             return;
         }
 
         next(error);
+    } finally {
+        res.off("close", handleClose);
     }
 };

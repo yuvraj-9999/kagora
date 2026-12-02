@@ -17,7 +17,7 @@ export const getConversationByIdController = async (req, res, next) => {
     try {
         const { conversationId } = req.params;
 
-        const conversation = await getConversationById(conversationId,req.user.id);
+        const conversation = await getConversationById(req.user.id, conversationId);
 
         return res.status(200).json({
             success: true,

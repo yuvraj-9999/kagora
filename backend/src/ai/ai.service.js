@@ -1,4 +1,5 @@
 
+import { isAIMessageChunk } from "@langchain/core/messages";
 import { agent } from "./agents/agent.js";
 import { buildContext } from "./context/context.manager.js";
 import {
@@ -7,12 +8,32 @@ import {
     addMessage,
 } from "../modules/conversations/conversation.service.js";
 import { summarizationQueue } from "./jobs/summarization.queue.js";
+import AppError from "../shared/errors/AppError.js";
+
+const extractChunkText = (chunk) => {
+    if (!isAIMessageChunk(chunk)) {
+        return "";
+    }
+
+    if (typeof chunk.content === "string") {
+        return chunk.content;
+    }
+
+    if (Array.isArray(chunk.content)) {
+        return chunk.content
+            .filter((block) => block?.type === "text" && typeof block?.text === "string")
+            .map((block) => block.text)
+            .join("");
+    }
+
+    return "";
+};
 
 export const runAI = async (
     message,
     userId,
     conversationId,
-    { onChunk } = {}
+    { onChunk, onReady, signal } = {}
 ) => {
     let conversation;
 
@@ -20,7 +41,7 @@ export const runAI = async (
         conversation = await getConversationById(userId, conversationId);
 
         if (!conversation) {
-            throw new Error("Conversation not found");
+            throw new AppError("Conversation not found", 404);
         }
     } else {
         conversation = await createConversation(userId, message);
@@ -37,26 +58,52 @@ export const runAI = async (
         message
     );
 
+    if (onReady) {
+        onReady();
+    }
+
     const stream = await agent.stream(
         { messages },
         {
             context: { userId },
             streamMode: "messages",
+            signal,
         }
     );
 
     let fullResponse = "";
 
-    for await (const [chunk] of stream) {
-        if (typeof chunk.content !== "string" || !chunk.content) {
+    for await (const [chunk, metadata] of stream) {
+        if (signal?.aborted) {
+            break;
+        }
+
+        if (metadata?.langgraph_node && metadata.langgraph_node !== "model_request") {
             continue;
         }
 
-        fullResponse += chunk.content;
+        const text = extractChunkText(chunk);
+        if (!text) {
+            continue;
+        }
+
+        fullResponse += text;
 
         if (onChunk) {
-            await onChunk(chunk.content);
+            await onChunk(text);
         }
+    }
+
+    if (signal?.aborted) {
+        return {
+            conversationId,
+            message: null,
+            aborted: true,
+        };
+    }
+
+    if (!fullResponse.trim()) {
+        throw new AppError("Failed to generate response.", 502);
     }
 
     const assistantMessage = {

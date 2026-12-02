@@ -1,3 +1,4 @@
+import AppError from "../../shared/errors/AppError.js";
 import * as reviewRepository from "./review.repository.js";
 import * as movieRepository from "../movies/movie.repository.js";
 import { getMovieDetails } from "../movies/movie.service.js";
@@ -13,7 +14,7 @@ export const createReview = async ( userId, tmdbId, { rating, review } ) => {
     const existingReview = await reviewRepository.findByUserAndMovie(userId, movie._id);
 
     if(existingReview){
-        throw new Error("You have already reviewed this movie");
+        throw new AppError("You have already reviewed this movie", 409);
     }
 
     return reviewRepository.create({
@@ -45,11 +46,11 @@ export const updateReview = async (userId, reviewId, {rating, review}) => {
     const existingReview = await reviewRepository.findById(reviewId);
 
     if(!existingReview){
-        throw new Error("Review not found");
+        throw new AppError("Review not found", 404);
     }
 
     if(existingReview.userId.toString() !== userId.toString()){
-        throw new Error("You can update only your review");
+        throw new AppError("You can update only your review", 403);
     }
 
     return reviewRepository.update(reviewId, {
@@ -62,11 +63,11 @@ export const deleteReview = async (userId, reviewId) => {
     const existingReview = await reviewRepository.findById(reviewId);
 
     if (!existingReview) {
-        throw new Error("Review not found");
+        throw new AppError("Review not found", 404);
     }
 
     if (existingReview.userId.toString() !== userId.toString()) {
-        throw new Error("You can only delete your own review");
+        throw new AppError("You can only delete your own review", 403);
     }
 
     await reviewRepository.remove(reviewId);
