@@ -1,4 +1,4 @@
-import { tryCatch } from "bullmq";
+import env from "../../config/env.js";
 import { login, logout, refresh, register, verifyEmail, forgotPassword, resetPassword } from "./auth.service.js";
 
 export const registerController = async (req, res, next) => {
@@ -39,18 +39,25 @@ export const loginController = async (req, res, next) => {
     try {
         const { user, accessToken, refreshToken } = await login(req.validated);
 
+         res.cookie("refreshToken", refreshToken, {
+            httpOnly: true,
+            secure: env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 30 * 24 * 60 * 60 * 1000,
+            path: "/api/v1/auth",
+        });
+
         res.status(200).json({
             success: true,
             message: "Login successful",
             data: {
                 user: {
-                    id: user._id,
+                    id: user.id,
                     name: user.name,
                     email: user.email,
                     role: user.role,
                 },
                 accessToken,
-                refreshToken,
             },
         });
         
@@ -61,14 +68,30 @@ export const loginController = async (req, res, next) => {
 
 export const refreshController = async (req, res, next) => {
     try {
-        const { accessToken, refreshToken } = await refresh(req.validated);
+        const currentRefreshToken = req.cookies?.refreshToken;
+
+        if (!currentRefreshToken) {
+            throw new Error("Refresh token is required");
+        }
+
+        const { accessToken, refreshToken } = await refresh({
+            refreshToken: currentRefreshToken,
+        });
+
+         res.cookie("refreshToken", refreshToken, {
+            httpOnly: true,
+            secure: env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 30 * 24 * 60 * 60 * 1000,
+            path: "/api/v1/auth",
+        });
+
 
        res.status(200).json({
             success: true,
             message: "Token refreshed successfully",
             data: {
                 accessToken,
-                refreshToken,
             },
         });
         
@@ -80,6 +103,13 @@ export const refreshController = async (req, res, next) => {
 export const logoutController = async (req,res,next) => {
     try {
         await logout(req.user.id);
+
+        res.clearCookie("refreshToken", {
+            httpOnly: true,
+            secure: env.NODE_ENV === "production",
+            sameSite: "lax",
+            path: "/api/v1/auth",
+        });
 
         res.status(200).json({
             success: true,
