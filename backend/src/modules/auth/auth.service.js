@@ -4,12 +4,13 @@ import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from ".
 import crypto from "crypto";
 import env from "../../config/env.js";
 import { sendPasswordResetEmail, sendVerificationEmail } from "../../integrations/email/resend.js";
+import AppError from "../../shared/errors/AppError.js";
 
 export const register = async ({ name, email, password }) => {
     const existingUser = await userRepository.findByEmail(email);
 
     if(existingUser){
-        throw new Error("User already exists");
+        throw new AppError("User already exists", 409);
     }
 
     const hashedPassword = await hashPassword(password);
@@ -39,11 +40,11 @@ export const verifyEmail = async ({ verificationToken }) => {
     const user = await userRepository.findByVerificationToken(hashedToken);
 
     if(!user) {
-        throw new Error("Invalid or expired verification token");
+        throw new AppError("Invalid or expired verification token", 400);
     }
 
     if(user.isEmailVerified){
-        throw new Error("Email already verified");
+        throw new AppError("Email already verified", 409);
     }
 
     await userRepository.verifyEmail(user._id);
@@ -59,25 +60,25 @@ export const login = async ({ email, password }) => {
     const user = await userRepository.findByEmailWithPassword(email);
 
     if(!user){
-        throw new Error("Invalid email or password");
+        throw new AppError("Invalid email or password", 401);
     }
 
       if(!user.isEmailVerified){
-        throw new Error("Please verify your email before logging in");
+        throw new AppError("Please verify your email before logging in", 403);
     }
 
     const isPasswordValid = await comparePassword(password, user.password);
 
     if(!isPasswordValid){
-        throw new Error("Invalid email or password");
+        throw new AppError("Invalid email or password", 401);
     }
 
     const accessToken = generateAccessToken(user._id);
     const refreshToken = generateRefreshToken(user._id);
 
-    const hashedRefereshToken = await hashPassword(refreshToken);
+    const hashedRefreshToken = await hashPassword(refreshToken);
 
-    await userRepository.updateRefreshToken(user._id, hashedRefereshToken);
+    await userRepository.updateRefreshToken(user._id, hashedRefreshToken);
 
     return {
         accessToken,
@@ -97,19 +98,19 @@ export const refresh = async ({ refreshToken }) => {
    try {
         payload = verifyRefreshToken(refreshToken);
    } catch (error) {
-        throw new Error("Invalid or expired refresh token");
+        throw new AppError("Invalid or expired refresh token", 401);
    }
 
    const user = await userRepository.findByIdWithRefreshToken(payload.userId);
 
    if(!user || !user.refreshToken){
-    throw new Error("Invalid refresh token");
+    throw new AppError("Invalid refresh token", 401);
    }
 
    const isTokenValid = await comparePassword(refreshToken, user.refreshToken);
 
    if(!isTokenValid){
-    throw new Error("Invalid refresh token");
+    throw new AppError("Invalid refresh token", 401);
    }
 
    const newAccessToken = generateAccessToken(user._id);
@@ -169,7 +170,7 @@ export const resetPassword = async ({ resetToken, newPassword }) => {
     const user = await userRepository.findByPasswordResetToken(hashedToken);
 
     if(!user) {
-        throw new Error("Invalid or expired password reset token");
+        throw new AppError("Invalid or expired password reset token", 400);
 
     }
 

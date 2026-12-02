@@ -1,5 +1,6 @@
 import env from "../../config/env.js";
 import { login, logout, refresh, register, verifyEmail, forgotPassword, resetPassword } from "./auth.service.js";
+import AppError from "../../shared/errors/AppError.js";
 
 export const registerController = async (req, res, next) => {
     try {
@@ -71,7 +72,7 @@ export const refreshController = async (req, res, next) => {
         const currentRefreshToken = req.cookies?.refreshToken;
 
         if (!currentRefreshToken) {
-            throw new Error("Refresh token is required");
+            throw new AppError("Refresh token is required", 401);
         }
 
         const { accessToken, refreshToken } = await refresh({
