@@ -61,6 +61,13 @@ function resolveBackDestination(state: unknown): {
     }
   }
 
+  if (isRecord(state) && typeof state.fromCollections === 'string') {
+    const safe = resolveSafeRedirectTarget({ from: state.fromCollections })
+    if (safe.startsWith('/collections')) {
+      return { backTo: safe, backLabel: 'Back to Collections' }
+    }
+  }
+
   return { backTo: '/movies', backLabel: 'Movies Catalogue' }
 }
 

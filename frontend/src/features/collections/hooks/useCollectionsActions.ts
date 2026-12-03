@@ -7,6 +7,7 @@ import {
   toggleFavoriteRequest,
   toggleWatchlistRequest,
 } from '@/features/collections/api/collections.api'
+import type { MovieSummary } from '@/features/movies/types/movie.types'
 import { notify } from '@/lib/notifications'
 import { queryKeys } from '@/lib/queryKeys'
 
@@ -60,6 +61,13 @@ export function useMovieCollectionsActions() {
   const favoriteMutation = useMutation({
     mutationFn: (tmdbId: number) => toggleFavoriteRequest(tmdbId),
     onSuccess: async (result, tmdbId) => {
+      if (!result.favorited) {
+        queryClient.setQueryData<MovieSummary[]>(
+          queryKeys.collections.favorites,
+          (current) =>
+            current ? current.filter((item) => item.tmdbId !== tmdbId) : current,
+        )
+      }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.collections.favorites }),
         queryClient.invalidateQueries({
@@ -80,6 +88,13 @@ export function useMovieCollectionsActions() {
   const watchlistMutation = useMutation({
     mutationFn: (tmdbId: number) => toggleWatchlistRequest(tmdbId),
     onSuccess: async (result, tmdbId) => {
+      if (!result.watchlisted) {
+        queryClient.setQueryData<MovieSummary[]>(
+          queryKeys.collections.watchlist,
+          (current) =>
+            current ? current.filter((item) => item.tmdbId !== tmdbId) : current,
+        )
+      }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.collections.watchlist }),
         queryClient.invalidateQueries({
@@ -137,6 +152,16 @@ export function useMovieCollectionsActions() {
     }
   }
 
+  const removeFavorite = async (tmdbId: number) => {
+    if (!favoritedIds.has(tmdbId)) return
+    await toggleFavorite(tmdbId)
+  }
+
+  const removeWatchlist = async (tmdbId: number) => {
+    if (!watchlistedIds.has(tmdbId)) return
+    await toggleWatchlist(tmdbId)
+  }
+
   return {
     favoritedIds,
     watchlistedIds,
@@ -151,5 +176,7 @@ export function useMovieCollectionsActions() {
     },
     toggleFavorite,
     toggleWatchlist,
+    removeFavorite,
+    removeWatchlist,
   }
 }
