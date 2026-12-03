@@ -31,18 +31,31 @@ function parseMovieIdParam(rawId: string | undefined): number | undefined {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined
 }
 
-function resolveBackCatalogueUrl(state: unknown): {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function resolveBackDestination(state: unknown): {
   backTo: string
   backLabel: string
 } {
-  if (
-    typeof state === 'object' &&
-    state !== null &&
-    'fromCatalogue' in state &&
-    typeof (state as { fromCatalogue?: unknown }).fromCatalogue === 'string'
-  ) {
-    const candidate = (state as { fromCatalogue: string }).fromCatalogue
-    const safe = resolveSafeRedirectTarget({ from: candidate })
+  if (isRecord(state) && isRecord(state.fromPerson)) {
+    const rawTo = state.fromPerson.to
+    const rawName = state.fromPerson.name
+    if (typeof rawTo === 'string') {
+      const safe = resolveSafeRedirectTarget({ from: rawTo })
+      if (safe.startsWith('/people/')) {
+        const label =
+          typeof rawName === 'string' && rawName.trim()
+            ? `Back to ${rawName.trim()}`
+            : 'Back to artist'
+        return { backTo: safe, backLabel: label }
+      }
+    }
+  }
+
+  if (isRecord(state) && typeof state.fromCatalogue === 'string') {
+    const safe = resolveSafeRedirectTarget({ from: state.fromCatalogue })
     if (safe.startsWith('/movies')) {
       return { backTo: safe, backLabel: 'Back to catalogue' }
     }
@@ -152,7 +165,11 @@ function MovieDetailsContent({ movieId }: { movieId: number }) {
       if (executedDetailPendingKeys.has(key)) return
       executedDetailPendingKeys.add(key)
 
-      navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
+      navigate(`${location.pathname}${location.search}`, {
+        replace: true,
+        preventScrollReset: true,
+        state: null,
+      })
       const timer = window.setTimeout(() => {
         setComposerOpen(true)
         setAutoFocusComposer(true)
@@ -168,7 +185,11 @@ function MovieDetailsContent({ movieId }: { movieId: number }) {
     if (executedDetailPendingKeys.has(key)) return
     executedDetailPendingKeys.add(key)
 
-    navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
+    navigate(`${location.pathname}${location.search}`, {
+      replace: true,
+      preventScrollReset: true,
+      state: null,
+    })
 
     if (pendingAction.type === 'favorite') {
       if (favoritedIds.has(movieId)) {
@@ -246,7 +267,7 @@ function MovieDetailsContent({ movieId }: { movieId: number }) {
       })
     : false
 
-  const { backTo, backLabel } = resolveBackCatalogueUrl(location.state)
+  const { backTo, backLabel } = resolveBackDestination(location.state)
 
   const handleToggleFavorite = () => {
     if (!isAuthenticated) {
@@ -306,6 +327,8 @@ function MovieDetailsContent({ movieId }: { movieId: number }) {
       <MovieOverviewSection movie={movie} />
 
       <MovieCreditsSection
+        movieId={movie.tmdbId}
+        movieTitle={movie.title}
         directors={movie.credits?.directors ?? []}
         writers={movie.credits?.writers ?? []}
         cast={movie.credits?.cast ?? []}

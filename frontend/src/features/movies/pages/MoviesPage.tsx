@@ -103,7 +103,7 @@ export function MoviesPage() {
           next.delete('page')
           return next
         },
-        { replace: true },
+        { replace: true, preventScrollReset: true },
       )
     }, 350)
 
@@ -147,7 +147,7 @@ export function MoviesPage() {
     executedPendingKeys.add(executionKey)
 
     const currentUrl = `${location.pathname}${location.search}`
-    navigate(currentUrl, { replace: true, state: null })
+    navigate(currentUrl, { replace: true, preventScrollReset: true, state: null })
 
     if (pendingAction.type === 'favorite') {
       if (favoritedIds.has(pendingAction.tmdbId)) {
@@ -180,58 +180,70 @@ export function MoviesPage() {
 
   const handleSearchSubmit = (value: string) => {
     const trimmed = value.trim()
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev)
-      if (trimmed) {
-        next.set('q', trimmed)
-      } else {
-        next.delete('q')
-      }
-      next.delete('page')
-      return next
-    })
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (trimmed) {
+          next.set('q', trimmed)
+        } else {
+          next.delete('q')
+        }
+        next.delete('page')
+        return next
+      },
+      { preventScrollReset: true },
+    )
   }
 
   const handleClearSearch = () => {
     setSearchDraft('')
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev)
-      next.delete('q')
-      next.delete('page')
-      return next
-    })
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('q')
+        next.delete('page')
+        return next
+      },
+      { preventScrollReset: true },
+    )
   }
 
   const handleFeedChange = (nextFeed: CatalogueFeed) => {
     setSearchDraft('')
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev)
-      next.delete('q')
-      next.delete('page')
-      if (nextFeed === 'popular') {
-        next.delete('feed')
-      } else {
-        next.set('feed', nextFeed)
-      }
-      return next
-    })
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('q')
+        next.delete('page')
+        if (nextFeed === 'popular') {
+          next.delete('feed')
+        } else {
+          next.set('feed', nextFeed)
+        }
+        return next
+      },
+      { preventScrollReset: true },
+    )
   }
 
   const handleResetAll = () => {
     setSearchDraft('')
-    setSearchParams({})
+    setSearchParams({}, { preventScrollReset: true })
   }
 
   const handlePageChange = (nextPage: number) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev)
-      if (nextPage <= 1) {
-        next.delete('page')
-      } else {
-        next.set('page', String(nextPage))
-      }
-      return next
-    })
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (nextPage <= 1) {
+          next.delete('page')
+        } else {
+          next.set('page', String(nextPage))
+        }
+        return next
+      },
+      { preventScrollReset: true },
+    )
 
     if (typeof window !== 'undefined') {
       const prefersReducedMotion =
@@ -251,7 +263,7 @@ export function MoviesPage() {
         next.set('film', String(movie.tmdbId))
         return next
       },
-      { replace: false },
+      { replace: false, preventScrollReset: true },
     )
   }
 
@@ -262,7 +274,7 @@ export function MoviesPage() {
         next.delete('film')
         return next
       },
-      { replace: true },
+      { replace: true, preventScrollReset: true },
     )
   }
 

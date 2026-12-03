@@ -1,55 +1,18 @@
-import { useState } from 'react'
-import { HiOutlineUser } from 'react-icons/hi2'
+import { Fragment } from 'react'
+import { Link } from 'react-router'
 import { SectionRule } from '@/components/ui/SectionRule'
 import type {
   MovieCastMember,
   MovieCrewMember,
 } from '@/features/movies/types/movie.types'
+import { PersonPortraitImage } from '@/features/people/components/PersonPortraitImage'
 
 interface MovieCreditsSectionProps {
+  movieId?: number
+  movieTitle?: string
   directors: MovieCrewMember[]
   writers: MovieCrewMember[]
   cast: MovieCastMember[]
-}
-
-const TMDB_ORIGINAL_PREFIX = 'https://image.tmdb.org/t/p/original/'
-
-function resolveProfileSrc(url: string | null): string | null {
-  if (!url) return null
-  if (url.startsWith(TMDB_ORIGINAL_PREFIX)) {
-    return `https://image.tmdb.org/t/p/w342/${url.slice(TMDB_ORIGINAL_PREFIX.length)}`
-  }
-  return url
-}
-
-function CastPortrait({
-  profileUrl,
-  name,
-}: {
-  profileUrl: string | null
-  name: string
-}) {
-  const [failed, setFailed] = useState(false)
-  const src = resolveProfileSrc(profileUrl)
-
-  if (!src || failed) {
-    return (
-      <div className="flex h-full w-full flex-col items-center justify-center bg-nocturne-surface text-moonstone-subtle">
-        <HiOutlineUser className="h-8 w-8 opacity-60" aria-hidden="true" />
-      </div>
-    )
-  }
-
-  return (
-    <img
-      src={src}
-      alt={name}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-      className="h-full w-full object-cover object-top"
-    />
-  )
 }
 
 function deduplicateCrew(members: MovieCrewMember[]): MovieCrewMember[] {
@@ -62,6 +25,8 @@ function deduplicateCrew(members: MovieCrewMember[]): MovieCrewMember[] {
 }
 
 export function MovieCreditsSection({
+  movieId,
+  movieTitle,
   directors,
   writers,
   cast,
@@ -75,6 +40,16 @@ export function MovieCreditsSection({
   if (!hasCrew && !hasCast) {
     return null
   }
+
+  const fromMovieState =
+    typeof movieId === 'number' && movieId > 0
+      ? {
+          fromMovie: {
+            to: `/movies/${movieId}`,
+            ...(movieTitle ? { title: movieTitle } : {}),
+          },
+        }
+      : undefined
 
   return (
     <section
@@ -97,7 +72,22 @@ export function MovieCreditsSection({
                 {uniqueDirectors.length > 1 ? 'Directors' : 'Director'}
               </p>
               <p className="mt-1.5 text-base font-medium text-moonstone">
-                {uniqueDirectors.map((person) => person.name).join(', ')}
+                {uniqueDirectors.map((person, idx) => (
+                  <Fragment key={person.id || person.name}>
+                    {idx > 0 ? ', ' : null}
+                    {typeof person.id === 'number' && person.id > 0 ? (
+                      <Link
+                        to={`/people/${person.id}`}
+                        state={fromMovieState}
+                        className="underline decoration-hairline-strong underline-offset-4 transition-colors hover:text-verdant-soft"
+                      >
+                        {person.name}
+                      </Link>
+                    ) : (
+                      person.name
+                    )}
+                  </Fragment>
+                ))}
               </p>
             </div>
           ) : null}
@@ -108,7 +98,22 @@ export function MovieCreditsSection({
                 {uniqueWriters.length > 1 ? 'Screenplay & Writing' : 'Writer'}
               </p>
               <p className="mt-1.5 text-base font-medium text-moonstone">
-                {uniqueWriters.map((person) => person.name).join(', ')}
+                {uniqueWriters.map((person, idx) => (
+                  <Fragment key={person.id || person.name}>
+                    {idx > 0 ? ', ' : null}
+                    {typeof person.id === 'number' && person.id > 0 ? (
+                      <Link
+                        to={`/people/${person.id}`}
+                        state={fromMovieState}
+                        className="underline decoration-hairline-strong underline-offset-4 transition-colors hover:text-verdant-soft"
+                      >
+                        {person.name}
+                      </Link>
+                    ) : (
+                      person.name
+                    )}
+                  </Fragment>
+                ))}
               </p>
             </div>
           ) : null}
@@ -122,24 +127,52 @@ export function MovieCreditsSection({
           </h3>
 
           <div className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
-            {cast.map((actor) => (
-              <article
-                key={`${actor.id}-${actor.character ?? actor.name}`}
-                className="w-36 shrink-0 snap-start sm:w-40"
-              >
-                <div className="aspect-[3/4] overflow-hidden rounded-[4px] border border-hairline bg-nocturne-surface">
-                  <CastPortrait profileUrl={actor.profileUrl} name={actor.name} />
-                </div>
-                <p className="mt-2.5 line-clamp-1 text-sm font-medium text-moonstone">
-                  {actor.name}
-                </p>
-                {actor.character ? (
-                  <p className="mt-0.5 line-clamp-1 text-xs text-moonstone-muted">
-                    {actor.character}
+            {cast.map((actor) => {
+              const cardContent = (
+                <>
+                  <div className="aspect-[3/4] overflow-hidden rounded-[4px] border border-hairline bg-nocturne-surface transition-[border-color] duration-300 group-hover:border-hairline-verdant group-focus-visible:ring-2 group-focus-visible:ring-verdant-soft">
+                    <PersonPortraitImage
+                      url={actor.profileUrl}
+                      name={actor.name}
+                      size="card"
+                      sizes="160px"
+                      loading="lazy"
+                      imageClassName="group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
+                    />
+                  </div>
+                  <p className="mt-2.5 line-clamp-1 text-sm font-medium text-moonstone transition-colors duration-200 group-hover:text-verdant-soft">
+                    {actor.name}
                   </p>
-                ) : null}
-              </article>
-            ))}
+                  {actor.character ? (
+                    <p className="mt-0.5 line-clamp-1 text-xs text-moonstone-muted">
+                      {actor.character}
+                    </p>
+                  ) : null}
+                </>
+              )
+
+              if (typeof actor.id === 'number' && actor.id > 0) {
+                return (
+                  <Link
+                    key={`${actor.id}-${actor.character ?? actor.name}`}
+                    to={`/people/${actor.id}`}
+                    state={fromMovieState}
+                    className="group w-36 shrink-0 snap-start focus-visible:outline-none sm:w-40"
+                  >
+                    {cardContent}
+                  </Link>
+                )
+              }
+
+              return (
+                <article
+                  key={`${actor.id}-${actor.character ?? actor.name}`}
+                  className="w-36 shrink-0 snap-start sm:w-40"
+                >
+                  {cardContent}
+                </article>
+              )
+            })}
           </div>
         </div>
       ) : null}

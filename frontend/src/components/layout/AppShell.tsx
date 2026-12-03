@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router'
+import { Outlet, ScrollRestoration } from 'react-router'
 import { Navbar } from './Navbar'
 import { Footer } from './Footer'
 
@@ -19,6 +19,14 @@ export function AppShell() {
       </main>
 
       <Footer />
+
+      <ScrollRestoration
+        getKey={(location) =>
+          location.key === 'default'
+            ? `initial:${location.pathname}${location.search}`
+            : location.key
+        }
+      />
     </div>
   )
 }

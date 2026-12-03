@@ -5,6 +5,7 @@ import { HomePage } from '@/features/movies/pages/HomePage'
 import { MoviesPage } from '@/features/movies/pages/MoviesPage'
 import { MovieDetailsPage } from '@/features/movies/pages/MovieDetailsPage'
 import { PeoplePage } from '@/features/people/pages/PeoplePage'
+import { PersonDetailsPage } from '@/features/people/pages/PersonDetailsPage'
 import { CollectionsPage } from '@/features/collections/pages/CollectionsPage'
 import { CompanionPage } from '@/features/companion/pages/CompanionPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
@@ -35,6 +36,10 @@ export const router = createBrowserRouter([
       {
         path: 'people',
         element: <PeoplePage />,
+      },
+      {
+        path: 'people/:id',
+        element: <PersonDetailsPage />,
       },
       {
         path: 'verify-email/:token',
