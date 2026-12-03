@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-nocturne: var(--kagora-bg-primary);
+  --color-nocturne-surface: var(--kagora-bg-secondary);
+  --color-nocturne-elevated: var(--kagora-bg-elevated);
+  --color-nocturne-plum: var(--kagora-bg-plum);
+
+  --color-verdant-deep: var(--kagora-verdant-deep);
+  --color-verdant: var(--kagora-verdant-mid);
+  --color-verdant-muted: var(--kagora-verdant-muted);
+  --color-verdant-soft: var(--kagora-verdant-soft);
+
+  --color-ember-deep: var(--kagora-ember-deep);
+  --color-ember-surface: var(--kagora-ember-surface);
+  --color-ember: var(--kagora-ember-warm);
+  --color-copper: var(--kagora-ember-copper);
+
+  --color-moonstone: var(--kagora-text-primary);
+  --color-moonstone-secondary: var(--kagora-text-secondary);
+  --color-moonstone-muted: var(--kagora-text-muted);
+  --color-moonstone-subtle: var(--kagora-text-subtle);
+
+  --color-hairline: var(--kagora-border-subtle);
+  --color-hairline-strong: var(--kagora-border-strong);
+  --color-hairline-verdant: var(--kagora-border-verdant);
+  --color-hairline-ember: var(--kagora-border-ember);
+
+  --font-display: var(--kagora-font-display);
+  --font-sans: var(--kagora-font-sans);
+}
+
+@layer base {
+  html {
+    background-color: var(--kagora-bg-primary);
+    color: var(--kagora-text-primary);
+    font-family: var(--kagora-font-sans);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--kagora-bg-primary);
+    color: var(--kagora-text-primary);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(29, 75, 69, 0.55);
+    color: var(--kagora-text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--kagora-focus-ring);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--kagora-font-display);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+  }
+}
+
+.nocturne-atmosphere {
+  background-image:
+    radial-gradient(ellipse 64% 50% at 78% 16%, rgba(29, 75, 69, 0.16), transparent 58%),
+    radial-gradient(ellipse 56% 48% at 16% 86%, rgba(42, 30, 43, 0.28), transparent 60%),
+    radial-gradient(ellipse 42% 36% at 88% 82%, rgba(94, 39, 36, 0.11), transparent 62%),
+    linear-gradient(180deg, rgba(18, 22, 31, 0.4) 0%, rgba(10, 11, 16, 0.98) 100%);
+}
+
+.nocturne-companion-chamber {
+  background-image:
+    radial-gradient(ellipse 58% 60% at 18% 35%, rgba(29, 75, 69, 0.22), transparent 62%),
+    radial-gradient(ellipse 52% 55% at 84% 72%, rgba(94, 39, 36, 0.18), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 50% 100%, rgba(42, 30, 43, 0.35), transparent 68%),
+    linear-gradient(180deg, rgba(18, 22, 31, 0.55) 0%, rgba(10, 11, 16, 0.98) 100%);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

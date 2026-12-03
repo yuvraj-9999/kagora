@@ -1,0 +1,43 @@
+:root {
+  /* Nocturne — Primary Foundation */
+  --kagora-bg-primary: #0a0b10;
+  --kagora-bg-secondary: #12161f;
+  --kagora-bg-elevated: #1b2432;
+  --kagora-bg-plum: #2a1e2b;
+  --kagora-bg-veil: rgba(10, 11, 16, 0.82);
+
+  /* Verdant Haze — Signature Accent */
+  --kagora-verdant-deep: #0f2a28;
+  --kagora-verdant-mid: #1d4b45;
+  --kagora-verdant-muted: #3e6b64;
+  --kagora-verdant-soft: #8fb4a8;
+
+  /* Cinematic Ember — Secondary Warmth */
+  --kagora-ember-deep: #3a1417;
+  --kagora-ember-surface: #5e2724;
+  --kagora-ember-warm: #a14a3a;
+  --kagora-ember-copper: #d8a578;
+
+  /* Moonstone — Typography & Neutral Balance */
+  --kagora-text-primary: #e9e6df;
+  --kagora-text-secondary: #c7c3b8;
+  --kagora-text-muted: #9b968e;
+  --kagora-text-subtle: #6f6a64;
+
+  /* Borders & Interactive States */
+  --kagora-border-subtle: rgba(199, 195, 184, 0.09);
+  --kagora-border-strong: rgba(199, 195, 184, 0.18);
+  --kagora-border-verdant: rgba(143, 180, 168, 0.3);
+  --kagora-border-ember: rgba(216, 165, 120, 0.26);
+  --kagora-focus-ring: #8fb4a8;
+  --kagora-hover-surface: #1b2432;
+  --kagora-active-accent: #1d4b45;
+
+  /* Typography */
+  --kagora-font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --kagora-font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Motion & Layout */
+  --kagora-ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+  --kagora-header-height: 4rem;
+}
