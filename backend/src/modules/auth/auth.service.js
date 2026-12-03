@@ -6,6 +6,26 @@ import env from "../../config/env.js";
 import { sendPasswordResetEmail, sendVerificationEmail } from "../../integrations/email/resend.js";
 import AppError from "../../shared/errors/AppError.js";
 
+const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
+const RESEND_VERIFICATION_MESSAGE =
+    "If an unverified account exists with this email, a verification link has been sent.";
+
+const createEmailVerificationData = () => {
+    const verificationToken = crypto.randomBytes(32).toString("hex");
+    const hashedVerificationToken = crypto
+        .createHash("sha256")
+        .update(verificationToken)
+        .digest("hex");
+    const verificationExpires = Date.now() + EMAIL_VERIFICATION_TTL_MS;
+    const verificationLink = `${env.CLIENT_URL}/verify-email/${verificationToken}`;
+
+    return {
+        hashedVerificationToken,
+        verificationExpires,
+        verificationLink,
+    };
+};
+
 export const register = async ({ name, email, password }) => {
     const existingUser = await userRepository.findByEmail(email);
 
@@ -15,24 +35,51 @@ export const register = async ({ name, email, password }) => {
 
     const hashedPassword = await hashPassword(password);
 
-    const verificationToken = crypto.randomBytes(32).toString("hex");
-
-    const hashedVerificationToken = crypto.createHash("sha256").update(verificationToken).digest("hex");
-
+    const {
+        hashedVerificationToken,
+        verificationExpires,
+        verificationLink,
+    } = createEmailVerificationData();
 
     const user = await userRepository.create({
         name,
         email,
         password: hashedPassword,
         emailVerificationToken: hashedVerificationToken,
-        emailVerificationExpires: Date.now() + 24 * 60 * 60 * 1000,
+        emailVerificationExpires: verificationExpires,
     });
-
-    const verificationLink = `${env.CLIENT_URL}/verify-email/${verificationToken}`;
 
     await sendVerificationEmail(user.email, user.name, verificationLink);
 
     return user;
+};
+
+export const resendVerification = async ({ email }) => {
+    const user = await userRepository.findByEmail(email);
+
+    if (!user || user.isEmailVerified) {
+        return {
+            message: RESEND_VERIFICATION_MESSAGE,
+        };
+    }
+
+    const {
+        hashedVerificationToken,
+        verificationExpires,
+        verificationLink,
+    } = createEmailVerificationData();
+
+    await sendVerificationEmail(user.email, user.name, verificationLink);
+
+    await userRepository.setEmailVerificationToken(
+        user._id,
+        hashedVerificationToken,
+        verificationExpires
+    );
+
+    return {
+        message: RESEND_VERIFICATION_MESSAGE,
+    };
 };
 export const verifyEmail = async ({ verificationToken }) => {
     const hashedToken = crypto.createHash("sha256").update(verificationToken).digest("hex");

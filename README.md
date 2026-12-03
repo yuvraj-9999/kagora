@@ -141,10 +141,14 @@ kagora/
 - `GET /api/v1/health` — API status check
 
 ### Authentication (`/api/v1/auth`)
-- `POST /api/v1/auth/register` — Register a new account
-- `POST /api/v1/auth/login` — Log in and receive access/refresh tokens
-- `POST /api/v1/auth/refresh` — Refresh access token
+- `POST /api/v1/auth/register` — Register a new account *(Rate-limited)*
+- `POST /api/v1/auth/login` — Log in and receive access/refresh tokens *(Rate-limited)*
+- `POST /api/v1/auth/refresh` — Refresh access token using HttpOnly refresh cookie
 - `POST /api/v1/auth/logout` — Invalidate refresh token *(Auth required)*
+- `POST /api/v1/auth/verify-email` — Verify account email with verification token *(Rate-limited)*
+- `POST /api/v1/auth/resend-verification` — Resend verification email to an unverified account *(Rate-limited)*
+- `POST /api/v1/auth/forgot-password` — Request a password reset link *(Rate-limited)*
+- `POST /api/v1/auth/reset-password` — Reset password and revoke stored refresh sessions *(Rate-limited)*
 
 ### Users (`/api/v1/users`)
 - `GET /api/v1/users/me` — Current user profile *(Auth required)*
@@ -214,11 +218,18 @@ kagora/
    REDIS_URL=your_redis_connection_url
    RESEND_API_KEY=your_resend_api_key
    CLIENT_URL=http://localhost:5173
+   TRUST_PROXY=false
    ```
 4. Start the server in development mode:
    ```bash
    npm run dev
    ```
+
+> **Authentication, Proxy & Expiry Notes:**
+> - `TRUST_PROXY` configures Express `trust proxy` explicitly and rejects permissive values like `true`. It defaults to `false` in local development (ignoring client-supplied `X-Forwarded-For` headers), and **must be explicitly set when `NODE_ENV=production`** (e.g. `TRUST_PROXY=1` or `TRUST_PROXY=2` on Render depending on whether Render's Cloudflare edge + internal proxy present 1 or 2 hops in `X-Forwarded-For` — verify the live `req.ip` / `X-Forwarded-For` hop count on Render after deployment).
+> - `REFRESH_TOKEN_EXPIRY` is the single source of truth for both the refresh JWT `exp` claim and the `refreshToken` HttpOnly cookie `maxAge` (e.g. `7d`, `30d`, `12h`, `30m`). Invalid or missing values fail fast on startup.
+> - Resetting a password atomically clears stored refresh tokens in MongoDB and clears the `refreshToken` cookie; any previously issued short-lived stateless access token remains valid until `ACCESS_TOKEN_EXPIRY` expires.
+> - Auth endpoints (`register`, `login`, `verify-email`, `resend-verification`, `forgot-password`, `reset-password`) enforce per-IP rate limiting via `express-rate-limit` using a process-local `MemoryStore` (for multi-instance production deployments, switch to a shared Redis store).
 
 ---
 

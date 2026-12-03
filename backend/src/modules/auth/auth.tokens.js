@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import env from "../../config/env.js";
+import { getRefreshTokenExpirySeconds } from "./auth.cookies.js";
 
 export const generateAccessToken = (userId) => {
     return jwt.sign(
@@ -17,7 +18,7 @@ export const generateRefreshToken = (userId) => {
         { userId },
         env.JWT_REFRESH_SECRET,
         {
-            expiresIn: env.REFRESH_TOKEN_EXPIRY,
+            expiresIn: getRefreshTokenExpirySeconds(),
             jwtid: crypto.randomUUID(),
         }
     );

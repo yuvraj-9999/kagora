@@ -1,6 +1,10 @@
-import env from "../../config/env.js";
-import { login, logout, refresh, register, verifyEmail, forgotPassword, resetPassword } from "./auth.service.js";
+import { login, logout, refresh, register, verifyEmail, resendVerification, forgotPassword, resetPassword } from "./auth.service.js";
 import AppError from "../../shared/errors/AppError.js";
+import {
+    REFRESH_TOKEN_COOKIE_NAME,
+    getRefreshCookieOptions,
+    getClearRefreshCookieOptions,
+} from "./auth.cookies.js";
 
 export const registerController = async (req, res, next) => {
     try {
@@ -36,17 +40,24 @@ export const verifyEmailController = async (req, res, next) => {
     }
 };
 
+export const resendVerificationController = async (req, res, next) => {
+    try {
+        const result = await resendVerification(req.validated);
+
+        res.status(200).json({
+            success: true,
+            message: result.message,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 export const loginController = async (req, res, next) => {
     try {
         const { user, accessToken, refreshToken } = await login(req.validated);
 
-         res.cookie("refreshToken", refreshToken, {
-            httpOnly: true,
-            secure: env.NODE_ENV === "production",
-            sameSite: "lax",
-            maxAge: 30 * 24 * 60 * 60 * 1000,
-            path: "/api/v1/auth",
-        });
+        res.cookie(REFRESH_TOKEN_COOKIE_NAME, refreshToken, getRefreshCookieOptions());
 
         res.status(200).json({
             success: true,
@@ -79,13 +90,7 @@ export const refreshController = async (req, res, next) => {
             refreshToken: currentRefreshToken,
         });
 
-         res.cookie("refreshToken", refreshToken, {
-            httpOnly: true,
-            secure: env.NODE_ENV === "production",
-            sameSite: "lax",
-            maxAge: 30 * 24 * 60 * 60 * 1000,
-            path: "/api/v1/auth",
-        });
+        res.cookie(REFRESH_TOKEN_COOKIE_NAME, refreshToken, getRefreshCookieOptions());
 
 
        res.status(200).json({
@@ -105,12 +110,7 @@ export const logoutController = async (req,res,next) => {
     try {
         await logout(req.user.id);
 
-        res.clearCookie("refreshToken", {
-            httpOnly: true,
-            secure: env.NODE_ENV === "production",
-            sameSite: "lax",
-            path: "/api/v1/auth",
-        });
+        res.clearCookie(REFRESH_TOKEN_COOKIE_NAME, getClearRefreshCookieOptions());
 
         res.status(200).json({
             success: true,
@@ -139,6 +139,8 @@ export const forgotPasswordController = async (req, res, next) => {
 export const resetPasswordController = async (req, res, next) => {
     try {
         const result = await resetPassword(req.validated);
+
+        res.clearCookie(REFRESH_TOKEN_COOKIE_NAME, getClearRefreshCookieOptions());
 
         res.status(200).json({
             success: true,

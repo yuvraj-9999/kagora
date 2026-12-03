@@ -36,6 +36,17 @@ export const clearRefreshToken = async (userId) => {
     );
 };
 
+export const setEmailVerificationToken = async (userId, verificationToken, verificationExpires) => {
+    return User.findByIdAndUpdate(
+        userId,
+        {
+            emailVerificationToken: verificationToken,
+            emailVerificationExpires: verificationExpires,
+        },
+        { returnDocument: "after" }
+    );
+};
+
 export const findByVerificationToken = async (verificationToken) => {
     return User.findOne({
         emailVerificationToken: verificationToken,
@@ -77,9 +88,14 @@ export const resetPassword = async (userId, hashedPassword) => {
     return User.findByIdAndUpdate(
         userId,
         {
-            password: hashedPassword,
-            passwordResetToken: null,
-            passwordResetExpires: null,
+            $set: {
+                password: hashedPassword,
+                passwordResetToken: null,
+                passwordResetExpires: null,
+            },
+            $unset: {
+                refreshToken: 1,
+            },
         },
         { returnDocument: "after" }
     );
