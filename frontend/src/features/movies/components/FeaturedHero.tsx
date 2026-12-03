@@ -294,7 +294,7 @@ export function FeaturedHero({
 
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
                   <LinkButton
-                    to={`/movies?film=${activeMovie.tmdbId}`}
+                    to={`/movies/${activeMovie.tmdbId}`}
                     variant="primary"
                     size="lg"
                   >

@@ -3,11 +3,17 @@ import { AppShell } from '@/components/layout/AppShell'
 import { NotFoundPage } from '@/components/layout/NotFoundPage'
 import { HomePage } from '@/features/movies/pages/HomePage'
 import { MoviesPage } from '@/features/movies/pages/MoviesPage'
+import { MovieDetailsPage } from '@/features/movies/pages/MovieDetailsPage'
 import { PeoplePage } from '@/features/people/pages/PeoplePage'
 import { CollectionsPage } from '@/features/collections/pages/CollectionsPage'
 import { CompanionPage } from '@/features/companion/pages/CompanionPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
+import { VerifyEmailPage } from '@/features/auth/pages/VerifyEmailPage'
+import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
+import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute'
+import { GuestOnlyRoute } from '@/features/auth/components/GuestOnlyRoute'
 
 export const router = createBrowserRouter([
   {
@@ -23,24 +29,50 @@ export const router = createBrowserRouter([
         element: <MoviesPage />,
       },
       {
+        path: 'movies/:id',
+        element: <MovieDetailsPage />,
+      },
+      {
         path: 'people',
         element: <PeoplePage />,
       },
       {
-        path: 'collections',
-        element: <CollectionsPage />,
+        path: 'verify-email/:token',
+        element: <VerifyEmailPage />,
       },
       {
-        path: 'companion',
-        element: <CompanionPage />,
+        path: 'reset-password/:token',
+        element: <ResetPasswordPage />,
       },
       {
-        path: 'login',
-        element: <LoginPage />,
+        element: <ProtectedRoute />,
+        children: [
+          {
+            path: 'collections',
+            element: <CollectionsPage />,
+          },
+          {
+            path: 'companion',
+            element: <CompanionPage />,
+          },
+        ],
       },
       {
-        path: 'register',
-        element: <RegisterPage />,
+        element: <GuestOnlyRoute />,
+        children: [
+          {
+            path: 'login',
+            element: <LoginPage />,
+          },
+          {
+            path: 'register',
+            element: <RegisterPage />,
+          },
+          {
+            path: 'forgot-password',
+            element: <ForgotPasswordPage />,
+          },
+        ],
       },
       {
         path: '*',

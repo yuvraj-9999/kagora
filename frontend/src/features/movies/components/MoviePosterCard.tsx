@@ -19,7 +19,7 @@ export function MoviePosterCard({
 }: MoviePosterCardProps) {
   return (
     <Link
-      to={`/movies?film=${movie.tmdbId}`}
+      to={`/movies/${movie.tmdbId}`}
       className={cn('group block focus-visible:outline-none', className)}
     >
       <div

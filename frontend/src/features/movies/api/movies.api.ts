@@ -8,6 +8,7 @@ import type {
 export async function fetchTrendingMovies(page = 1): Promise<MovieListResponse> {
   const response = await apiClient.get<ApiResponse<MovieListResponse>>('/movies/trending', {
     params: { page },
+    requiresAuth: false,
   })
   return response.data.data
 }
@@ -15,12 +16,23 @@ export async function fetchTrendingMovies(page = 1): Promise<MovieListResponse> 
 export async function fetchPopularMovies(page = 1): Promise<MovieListResponse> {
   const response = await apiClient.get<ApiResponse<MovieListResponse>>('/movies/popular', {
     params: { page },
+    requiresAuth: false,
+  })
+  return response.data.data
+}
+
+export async function searchMovies(query: string, page = 1): Promise<MovieListResponse> {
+  const response = await apiClient.get<ApiResponse<MovieListResponse>>('/movies/search', {
+    params: { query, page },
+    requiresAuth: false,
   })
   return response.data.data
 }
 
 export async function fetchMovieDetails(id: number): Promise<MovieDetails> {
-  const response = await apiClient.get<ApiResponse<MovieDetails>>(`/movies/${id}`)
+  const response = await apiClient.get<ApiResponse<MovieDetails>>(`/movies/${id}`, {
+    requiresAuth: false,
+  })
   return response.data.data
 }
 
@@ -30,7 +42,10 @@ export async function fetchMovieRecommendations(
 ): Promise<MovieListResponse> {
   const response = await apiClient.get<ApiResponse<MovieListResponse>>(
     `/movies/${id}/recommendations`,
-    { params: { page } },
+    {
+      params: { page },
+      requiresAuth: false,
+    },
   )
   return response.data.data
 }

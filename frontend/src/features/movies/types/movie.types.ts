@@ -1,3 +1,5 @@
+export type CatalogueFeed = 'popular' | 'trending'
+
 export interface ApiResponse<T> {
   success: boolean
   message?: string
