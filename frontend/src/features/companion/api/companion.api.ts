@@ -138,7 +138,7 @@ async function parseErrorResponse(response: Response): Promise<CompanionStreamEr
   }
 
   return new CompanionStreamError(
-    'Kagora Companion could not generate a response right now. Please try again.',
+    'Sensei could not generate a response right now. Please try again.',
     'server',
     response.status,
   )
@@ -165,7 +165,7 @@ export async function streamCompanionMessage({
 
   if (authSnapshot.status === 'anonymous') {
     throw new CompanionStreamError(
-      'Sign in to continue conversing with Kagora Companion.',
+      'Sign in to continue talking with Sensei.',
       'auth',
       401,
     )
@@ -199,7 +199,7 @@ export async function streamCompanionMessage({
       throw createAbortError()
     }
     throw new CompanionStreamError(
-      'Could not reach Kagora Companion. Check your connection and try again.',
+      'Could not reach Sensei. Check your connection and try again.',
       'network',
     )
   }
@@ -253,7 +253,7 @@ export async function streamCompanionMessage({
         throw createAbortError()
       }
       throw new CompanionStreamError(
-        'Could not reach Kagora Companion. Check your connection and try again.',
+        'Could not reach Sensei. Check your connection and try again.',
         'network',
       )
     }
@@ -315,12 +315,12 @@ export async function streamCompanionMessage({
           return
         }
         streamEventError = new CompanionStreamError(
-          'Received an incomplete completion event from the Companion.',
+          'Received an incomplete response from Sensei.',
           'interrupted',
         )
       } catch {
         streamEventError = new CompanionStreamError(
-          'Received malformed completion data from the Companion.',
+          'Received malformed response data from Sensei.',
           'interrupted',
         )
       }
@@ -328,7 +328,7 @@ export async function streamCompanionMessage({
     }
 
     if (event === 'error') {
-      let errMsg = 'Kagora Companion encountered an error while responding.'
+      let errMsg = 'Sensei encountered an error while responding.'
       try {
         const parsed = JSON.parse(data) as { message?: unknown }
         if (typeof parsed?.message === 'string' && parsed.message.trim()) {

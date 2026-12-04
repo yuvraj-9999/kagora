@@ -48,9 +48,9 @@ const PROMPT_COPY: Record<AuthPromptAction, PromptCopy> = {
     body: 'Sign in to view your saved favourites and watchlist.',
   },
   companion: {
-    eyebrow: 'Companion',
+    eyebrow: 'Sensei',
     heading: 'Enter the screening chamber.',
-    body: 'Sign in to converse with the Kagora Companion.',
+    body: 'Sign in to talk cinema with Sensei.',
   },
 }
 

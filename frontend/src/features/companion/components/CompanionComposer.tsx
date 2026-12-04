@@ -54,7 +54,7 @@ export function CompanionComposer({
       >
         <div className="rounded-[13px] border border-hairline bg-nocturne-surface/40 px-3.5 py-2 transition-[border-color,background-color] duration-200 hover:border-hairline-verdant focus-within:border-verdant-soft/75 focus-within:bg-nocturne-surface/60">
           <label htmlFor="companion-composer-input" className="sr-only">
-            Ask Kagora Companion about films
+            Ask Sensei about films
           </label>
           <textarea
             ref={textareaRef}
@@ -65,7 +65,7 @@ export function CompanionComposer({
             maxLength={MAX_COMPANION_MESSAGE_LENGTH}
             onChange={(event) => onDraftChange(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask for a mood, film recommendation, director, or twist..."
+            placeholder="Ask Sensei anything about cinema, a mood, director, hidden gem, or twist..."
             className="max-h-40 min-h-[48px] w-full resize-none bg-transparent py-1 text-sm leading-relaxed text-moonstone placeholder:text-moonstone-subtle focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
           />
 

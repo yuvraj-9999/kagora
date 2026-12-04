@@ -123,7 +123,7 @@ export function LoginPage() {
     <AuthShell
       eyebrow="Member Access"
       title="Welcome back to your cinema."
-      description="Return to your collection, revisit saved films, and continue your conversations with the Kagora Companion."
+      description="Return to your collection, revisit saved films, and continue your conversations with Sensei."
     >
       <div>
         <h2 className="font-display text-3xl text-moonstone">Sign in</h2>

@@ -51,7 +51,7 @@ export function CompanionInvitation({ featuredMovie }: CompanionInvitationProps)
               <KagoraLogo size="sm" showWordmark={false} />
               <span className="h-px w-5 bg-verdant-muted" aria-hidden="true" />
               <span className="text-[11px] font-medium tracking-[0.14em] text-verdant-soft uppercase">
-                Kagora Film Companion
+                Sensei
               </span>
             </div>
 
@@ -60,14 +60,14 @@ export function CompanionInvitation({ featuredMovie }: CompanionInvitationProps)
             </h2>
 
             <p className="mt-5 max-w-xl text-sm leading-[1.8] text-moonstone-secondary sm:text-base">
-              The Kagora Companion is designed as an intimate conversational space for
+              Your personal guide to cinema, an intimate conversational space for
               discovering films through mood, themes, filmmaking craft, and visual
-              echoes. Interactive chat will open in the upcoming Companion milestone.
+              echoes.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <LinkButton to="/companion" variant="primary" size="md">
-                <span>View Companion Preview</span>
+                <span>Ask Sensei</span>
                 <HiOutlineArrowRight className="h-4 w-4" aria-hidden="true" />
               </LinkButton>
               <LinkButton to="/people" variant="ghost" size="md">
@@ -79,9 +79,8 @@ export function CompanionInvitation({ featuredMovie }: CompanionInvitationProps)
           <div className="lg:col-span-6">
             <div className="flex items-center justify-between">
               <p className="text-[11px] font-medium tracking-[0.14em] text-moonstone-subtle uppercase">
-                Example Conversational Prompts
+                Conversation Starters
               </p>
-              <span className="text-[11px] text-copper/80">Preview</span>
             </div>
 
             <div className="mt-5 divide-y divide-hairline border-y border-hairline">

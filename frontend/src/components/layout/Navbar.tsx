@@ -16,7 +16,7 @@ const primaryNavLinks = [
   { to: '/movies', label: 'Movies', end: false },
   { to: '/people', label: 'People', end: false },
   { to: '/collections', label: 'Collections', end: false },
-  { to: '/companion', label: 'Companion', end: false },
+  { to: '/companion', label: 'Sensei', end: false },
 ] as const
 
 export function Navbar() {

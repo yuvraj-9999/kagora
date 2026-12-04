@@ -217,7 +217,7 @@ export function CompanionPage() {
       setDraft('')
     }
 
-    setLiveAnnouncement('Kagora Companion is responding.')
+    setLiveAnnouncement('Sensei is responding.')
     setActiveStream({
       runId,
       targetConversationKey: targetKey,
@@ -387,6 +387,10 @@ export function CompanionPage() {
               <span>History</span>
             </button>
           </div>
+
+          <span className="truncate text-[11px] font-medium tracking-[0.14em] text-verdant-soft uppercase">
+            Sensei
+          </span>
 
           <button
             type="button"

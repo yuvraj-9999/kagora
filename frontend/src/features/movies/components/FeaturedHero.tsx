@@ -106,7 +106,7 @@ export function FeaturedHero({
                 <span>Retry Connection</span>
               </Button>
               <LinkButton to="/companion" variant="ghost" size="md">
-                Open AI Companion
+                Open Sensei
               </LinkButton>
             </div>
           </div>
@@ -125,14 +125,14 @@ export function FeaturedHero({
             </h1>
             <p className="mt-4 text-base leading-relaxed text-moonstone-muted">
               No featured films were returned for today&apos;s slate. Explore the
-              screening room or ask the companion for recommendations.
+              screening room or ask Sensei for recommendations.
             </p>
             <div className="mt-8 flex gap-3">
               <LinkButton to="/movies" variant="primary" size="md">
                 Browse Movies
               </LinkButton>
               <LinkButton to="/companion" variant="secondary" size="md">
-                Open Companion
+                Open Sensei
               </LinkButton>
             </div>
           </div>
@@ -308,7 +308,7 @@ export function FeaturedHero({
                     size="lg"
                   >
                     <HiOutlineChatBubbleLeftRight className="h-4 w-4 text-verdant-soft" aria-hidden="true" />
-                    <span>Discuss with Companion</span>
+                    <span>Discuss with Sensei</span>
                   </LinkButton>
                 </div>
               </motion.div>

@@ -61,9 +61,11 @@ function SidebarContent({
           <KagoraLogo size="sm" showWordmark={false} />
           <div>
             <p className="text-[11px] font-medium tracking-[0.14em] text-verdant-soft uppercase">
-              Kagora Companion
+              Sensei
             </p>
-            <p className="text-xs text-moonstone-muted">Private Dialogue</p>
+            <p className="text-xs text-moonstone-muted">
+              Your personal guide to cinema.
+            </p>
           </div>
         </div>
 

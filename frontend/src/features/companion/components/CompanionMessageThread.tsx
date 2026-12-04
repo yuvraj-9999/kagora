@@ -38,13 +38,13 @@ function AssistantIdentityHeader() {
     <div className="mb-2.5 flex items-center gap-2.5">
       <span
         role="img"
-        aria-label="Kagora Companion avatar"
+        aria-label="Sensei avatar"
         className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-hairline-verdant bg-verdant-deep/50"
       >
         <KagoraLogo size="xs" showWordmark={false} />
       </span>
       <span className="text-[11px] font-medium tracking-[0.12em] text-verdant-soft uppercase">
-        Kagora Companion
+        Sensei
       </span>
     </div>
   )
@@ -177,14 +177,14 @@ export function CompanionMessageThread({
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center px-4 py-10 sm:px-6">
           <div className="max-w-xl">
             <p className="text-[11px] font-medium tracking-[0.16em] text-verdant-soft uppercase">
-              Conversational Film Discovery
+              Sensei · Your personal guide to cinema.
             </p>
             <h1 className="mt-2.5 font-display text-3xl leading-[1.1] text-moonstone sm:text-4xl">
               What kind of cinema are you in the mood for tonight?
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-moonstone-secondary">
-              Ask for films by mood, era, director, or thematic echo—or explore titles
-              shaped by your personal archive and Kagora&apos;s film catalogue.
+              Ask for films by mood, era, director, or half-remembered frame, and get
+              picks shaped by your personal archive and Kagora&apos;s film catalogue.
             </p>
           </div>
 
@@ -239,7 +239,7 @@ export function CompanionMessageThread({
                 {activeStream.phase === 'thinking' && !activeStream.streamedContent ? (
                   <div className="flex items-center gap-2.5 py-2 text-sm text-moonstone-muted">
                     <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-verdant-soft motion-reduce:animate-none" />
-                    <span>Consulting the film archive...</span>
+                    <span>Sensei is thinking...</span>
                   </div>
                 ) : null}
 

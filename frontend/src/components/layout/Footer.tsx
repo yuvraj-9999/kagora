@@ -87,7 +87,7 @@ export function Footer() {
                     to="/companion"
                     className="inline-flex min-h-[36px] items-center transition-colors hover:text-verdant-soft"
                   >
-                    AI Companion
+                    Sensei
                   </Link>
                 </li>
               </ul>
