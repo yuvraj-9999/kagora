@@ -1,5 +1,9 @@
 import { Movie } from "./movie.model.js";
 
+export const findById = async (id) => {
+    return Movie.findById(id);
+};
+
 export const findByTmdbId = async (tmdbId) => {
     return Movie.findOne({ tmdbId });
 };
@@ -16,4 +20,36 @@ export const findOrCreate = async (movieData) => {
     }
 
     return create(movieData);
+};
+
+/**
+ * Narrowly syncs volatile TMDB release fields onto an existing Movie document
+ * only when they differ from current persisted values.
+ */
+export const syncReleaseMetadata = async (movieDoc, movieDetails) => {
+    if (!movieDoc || !movieDetails) {
+        return movieDoc;
+    }
+
+    const nextReleaseDate = movieDetails.releaseDate ?? null;
+    const nextReleaseYear = movieDetails.releaseYear ?? null;
+    const nextStatus = movieDetails.status ?? null;
+
+    if (
+        movieDoc.releaseDate === nextReleaseDate &&
+        movieDoc.releaseYear === nextReleaseYear &&
+        movieDoc.status === nextStatus
+    ) {
+        return movieDoc;
+    }
+
+    return Movie.findByIdAndUpdate(
+        movieDoc._id,
+        {
+            releaseDate: nextReleaseDate,
+            releaseYear: nextReleaseYear,
+            status: nextStatus,
+        },
+        { new: true }
+    );
 };

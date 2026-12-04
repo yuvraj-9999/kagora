@@ -26,6 +26,8 @@ const {
 const { reviewBodySchema } = await import("../src/modules/reviews/review.schema.js");
 const { Review } = await import("../src/modules/reviews/review.model.js");
 const { Movie } = await import("../src/modules/movies/movie.model.js");
+const { tmdbClient } = await import("../src/integrations/tmdb/index.js");
+const { redis } = await import("../src/integrations/redis/redis.client.js");
 const {
     getMovieReviewsAITool,
     getMyReviewsAITool,
@@ -167,6 +169,8 @@ describe("Verdict system calculation, validation, API, AI tools, and migration",
         let reviewStore = [];
         const originals = {
             movieFindOne: Movie.findOne,
+            movieFindById: Movie.findById,
+            movieFindByIdAndUpdate: Movie.findByIdAndUpdate,
             reviewFindOne: Review.findOne,
             reviewCreate: Review.create,
             reviewFind: Review.find,
@@ -174,13 +178,81 @@ describe("Verdict system calculation, validation, API, AI tools, and migration",
             reviewFindById: Review.findById,
             reviewFindByIdAndUpdate: Review.findByIdAndUpdate,
             reviewFindByIdAndDelete: Review.findByIdAndDelete,
+            tmdbGet: tmdbClient.get,
+            redisGet: redis.get,
+            redisSet: redis.set,
         };
 
         beforeEach(() => {
             reviewStore = [];
 
+            redis.get = async () => null;
+            redis.set = async () => "OK";
+            tmdbClient.get = async (url) => {
+                if (url === `/movie/${tmdbId}`) {
+                    return {
+                        data: {
+                            id: tmdbId,
+                            title: "Inception",
+                            original_title: "Inception",
+                            overview: "Dream heist.",
+                            release_date: "2010-07-16",
+                            vote_average: 8.4,
+                            poster_path: null,
+                            backdrop_path: null,
+                            original_language: "en",
+                            tagline: "",
+                            runtime: 148,
+                            status: "Released",
+                            homepage: "",
+                            imdb_id: "tt1375666",
+                            credits: { crew: [], cast: [] },
+                            release_dates: {
+                                results: [
+                                    {
+                                        iso_3166_1: "US",
+                                        release_dates: [
+                                            { type: 3, release_date: "2010-07-16T00:00:00.000Z" },
+                                        ],
+                                    },
+                                ],
+                            },
+                        },
+                    };
+                }
+                throw new Error(`Unexpected TMDB call: ${url}`);
+            };
+
             Movie.findOne = async ({ tmdbId: id }) =>
-                Number(id) === tmdbId ? { _id: movieObjectId, tmdbId, title: "Inception" } : null;
+                Number(id) === tmdbId
+                    ? {
+                          _id: movieObjectId,
+                          tmdbId,
+                          title: "Inception",
+                          releaseDate: "2010-07-16",
+                          releaseYear: 2010,
+                          status: "Released",
+                      }
+                    : null;
+
+            Movie.findById = async (id) =>
+                id.toString() === movieObjectId.toString()
+                    ? {
+                          _id: movieObjectId,
+                          tmdbId,
+                          title: "Inception",
+                          releaseDate: "2010-07-16",
+                          releaseYear: 2010,
+                          status: "Released",
+                      }
+                    : null;
+
+            Movie.findByIdAndUpdate = async (id, update) => ({
+                _id: id,
+                tmdbId,
+                title: "Inception",
+                ...update,
+            });
 
             Review.findOne = async ({ userId, movieId }) =>
                 reviewStore.find(
@@ -260,6 +332,8 @@ describe("Verdict system calculation, validation, API, AI tools, and migration",
 
         after(() => {
             Movie.findOne = originals.movieFindOne;
+            Movie.findById = originals.movieFindById;
+            Movie.findByIdAndUpdate = originals.movieFindByIdAndUpdate;
             Review.findOne = originals.reviewFindOne;
             Review.create = originals.reviewCreate;
             Review.find = originals.reviewFind;
@@ -267,6 +341,9 @@ describe("Verdict system calculation, validation, API, AI tools, and migration",
             Review.findById = originals.reviewFindById;
             Review.findByIdAndUpdate = originals.reviewFindByIdAndUpdate;
             Review.findByIdAndDelete = originals.reviewFindByIdAndDelete;
+            tmdbClient.get = originals.tmdbGet;
+            redis.get = originals.redisGet;
+            redis.set = originals.redisSet;
         });
 
         test("supports create, edit, delete, ownership checks, live meter recalculation, and AI tools", async () => {

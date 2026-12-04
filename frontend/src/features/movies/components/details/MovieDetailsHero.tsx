@@ -25,6 +25,7 @@ interface MovieDetailsHeroProps {
   isFavoritePending: boolean
   isWatchlistPending: boolean
   hasUserReview: boolean
+  canReview?: boolean
   onToggleFavorite: () => void
   onToggleWatchlist: () => void
   onWriteOrEditReview: () => void
@@ -39,6 +40,7 @@ export function MovieDetailsHero({
   isFavoritePending,
   isWatchlistPending,
   hasUserReview,
+  canReview = true,
   onToggleFavorite,
   onToggleWatchlist,
   onWriteOrEditReview,
@@ -183,16 +185,18 @@ export function MovieDetailsHero({
                 </span>
               </Button>
 
-              <Button
-                type="button"
-                variant="ghost"
-                size="md"
-                onClick={onWriteOrEditReview}
-                className="border border-hairline-strong bg-nocturne-surface/65"
-              >
-                <HiOutlinePencilSquare className="h-4 w-4 text-verdant-soft" aria-hidden="true" />
-                <span>{hasUserReview ? 'Your Review' : 'Write a review'}</span>
-              </Button>
+              {canReview ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="md"
+                  onClick={onWriteOrEditReview}
+                  className="border border-hairline-strong bg-nocturne-surface/65"
+                >
+                  <HiOutlinePencilSquare className="h-4 w-4 text-verdant-soft" aria-hidden="true" />
+                  <span>{hasUserReview ? 'Your Review' : 'Write a review'}</span>
+                </Button>
+              ) : null}
             </div>
           </div>
         </div>

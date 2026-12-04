@@ -9,6 +9,18 @@ export type ReviewVerdict = (typeof REVIEW_VERDICTS)[number]
 
 export type KagoraMeterStatus = 'UNRATED' | 'PROVISIONAL' | 'OFFICIAL'
 
+export type ReviewEligibilityReason =
+  | 'ELIGIBLE'
+  | 'UPCOMING'
+  | 'CANCELLED'
+  | 'RELEASE_DATE_UNAVAILABLE'
+
+export interface ReviewEligibility {
+  eligible: boolean
+  reason: ReviewEligibilityReason
+  releaseDate: string | null
+}
+
 export interface VerdictDistributionEntry {
   count: number
   percentage: number
@@ -40,6 +52,7 @@ export interface MovieReview {
 export interface MovieReviewsPayload {
   reviews: MovieReview[]
   kagoraMeter: KagoraMeterSummary
+  eligibility: ReviewEligibility
 }
 
 export interface ReviewPayload {

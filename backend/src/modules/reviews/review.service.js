@@ -3,18 +3,30 @@ import * as reviewRepository from "./review.repository.js";
 import * as movieRepository from "../movies/movie.repository.js";
 import { getMovieDetails } from "../movies/movie.service.js";
 import { computeKagoraMeter } from "./review.verdicts.js";
+import {
+    evaluateMovieReleaseEligibility,
+    getIneligibleReviewErrorMessage,
+} from "./review.eligibility.js";
 
-export const createReview = async ( userId, tmdbId, { verdict, review } ) => {
+export const createReview = async (userId, tmdbId, { verdict, review }) => {
+    const movieDetails = await getMovieDetails(tmdbId);
+    const eligibility = evaluateMovieReleaseEligibility(movieDetails);
+
+    if (!eligibility.eligible) {
+        throw new AppError(getIneligibleReviewErrorMessage(eligibility), 403);
+    }
+
     let movie = await movieRepository.findByTmdbId(tmdbId);
 
-    if(!movie) {
-        const movieData = await getMovieDetails(tmdbId);
-        movie = await movieRepository.create(movieData);
+    if (!movie) {
+        movie = await movieRepository.create(movieDetails);
+    } else {
+        movie = await movieRepository.syncReleaseMetadata(movie, movieDetails);
     }
 
     const existingReview = await reviewRepository.findByUserAndMovie(userId, movie._id);
 
-    if(existingReview){
+    if (existingReview) {
         throw new AppError("You have already reviewed this movie", 409);
     }
 
@@ -29,20 +41,26 @@ export const createReview = async ( userId, tmdbId, { verdict, review } ) => {
 export const getMovieReviews = async (tmdbId) => {
     const movie = await movieRepository.findByTmdbId(tmdbId);
 
-    if(!movie){
+    if (!movie) {
         return [];
-    };
+    }
 
     return reviewRepository.findByMovie(movie._id);
 };
 
 export const getMovieReviewsSummary = async (tmdbId) => {
-    const movie = await movieRepository.findByTmdbId(tmdbId);
+    const [movieDetails, movie] = await Promise.all([
+        getMovieDetails(tmdbId),
+        movieRepository.findByTmdbId(tmdbId),
+    ]);
+
+    const eligibility = evaluateMovieReleaseEligibility(movieDetails);
 
     if (!movie) {
         return {
             reviews: [],
             kagoraMeter: computeKagoraMeter([]),
+            eligibility,
         };
     }
 
@@ -54,6 +72,7 @@ export const getMovieReviewsSummary = async (tmdbId) => {
     return {
         reviews,
         kagoraMeter: computeKagoraMeter(aggregatedVerdicts),
+        eligibility,
     };
 };
 
@@ -63,17 +82,30 @@ export const getReviewsByUser = async (userId) => {
     return reviews;
 };
 
-
 export const updateReview = async (userId, reviewId, { verdict, review }) => {
     const existingReview = await reviewRepository.findById(reviewId);
 
-    if(!existingReview){
+    if (!existingReview) {
         throw new AppError("Review not found", 404);
     }
 
-    if(existingReview.userId.toString() !== userId.toString()){
+    if (existingReview.userId.toString() !== userId.toString()) {
         throw new AppError("You can update only your review", 403);
     }
+
+    const movie = await movieRepository.findById(existingReview.movieId);
+    if (!movie) {
+        throw new AppError("Movie not found", 404);
+    }
+
+    const movieDetails = await getMovieDetails(movie.tmdbId);
+    const eligibility = evaluateMovieReleaseEligibility(movieDetails);
+
+    if (!eligibility.eligible) {
+        throw new AppError(getIneligibleReviewErrorMessage(eligibility), 403);
+    }
+
+    await movieRepository.syncReleaseMetadata(movie, movieDetails);
 
     return reviewRepository.update(reviewId, {
         verdict,
@@ -82,7 +114,6 @@ export const updateReview = async (userId, reviewId, { verdict, review }) => {
 };
 
 export const deleteReview = async (userId, reviewId) => {
-
     const existingReview = await reviewRepository.findById(reviewId);
 
     if (!existingReview) {

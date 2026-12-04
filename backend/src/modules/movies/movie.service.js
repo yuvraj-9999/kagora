@@ -31,7 +31,7 @@ export const getMovieDetails = async (id) => {
         async () => {
             const response = await tmdbClient.get(`/movie/${id}`, {
                 params: {
-                    append_to_response: "credits",
+                    append_to_response: "credits,release_dates",
                 },
             });
 

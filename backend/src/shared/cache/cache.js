@@ -1,17 +1,25 @@
 import { redis } from "../../integrations/redis/redis.client.js";
+import { logSafeError } from "../logging/safeError.js";
 
 export const getOrSetCache = async (key, fetchData, ttl) => {
-    const cached = await redis.get(key);
-
-    if(cached){
-        return cached;
+    try {
+        const cached = await redis.get(key);
+        if (cached) {
+            return cached;
+        }
+    } catch (error) {
+        logSafeError("Redis cache read failed:", error);
     }
 
     const data = await fetchData();
 
-    await redis.set(key, data, {
-        ex: ttl,
-    });
+    try {
+        await redis.set(key, data, {
+            ex: ttl,
+        });
+    } catch (error) {
+        logSafeError("Redis cache write failed:", error);
+    }
 
     return data;
-}
+};

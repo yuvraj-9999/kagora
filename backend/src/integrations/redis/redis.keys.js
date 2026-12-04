@@ -5,7 +5,7 @@ export const movieSearchKey = (query, page) => {
 };
 
 export const movieDetailsKey = (id) => {
-    return `tmdb:movie:details:${id}`;
+    return `tmdb:movie:details:v2:${id}`;
 };
 
 export const trendingMoviesKey = (page) => {

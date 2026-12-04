@@ -21,6 +21,7 @@ import { MovieRecommendationsSection } from '@/features/movies/components/detail
 import { useMovieDetails } from '@/features/movies/hooks/useMovies'
 import { EMPTY_KAGORA_METER } from '@/features/reviews/constants/verdicts'
 import { MovieReviewsSection } from '@/features/reviews/components/MovieReviewsSection'
+import { shouldOpenPendingReviewComposer } from '@/features/reviews/utils/reviewEligibility'
 import { useMovieReviews } from '@/features/reviews/hooks/useMovieReviews'
 import { notify } from '@/lib/notifications'
 
@@ -179,8 +180,15 @@ function MovieDetailsContent({ movieId }: { movieId: number }) {
         state: null,
       })
       const timer = window.setTimeout(() => {
-        setComposerOpen(true)
-        setAutoFocusComposer(true)
+        if (
+          shouldOpenPendingReviewComposer(
+            pendingAction.type,
+            reviewsQuery.data?.eligibility,
+          )
+        ) {
+          setComposerOpen(true)
+          setAutoFocusComposer(true)
+        }
         scrollToReviews()
       }, 0)
       return () => window.clearTimeout(timer)
@@ -220,6 +228,7 @@ function MovieDetailsContent({ movieId }: { movieId: number }) {
     favoritesLoaded,
     watchlistLoaded,
     reviewsQuery.isSuccess,
+    reviewsQuery.data?.eligibility,
     favoritedIds,
     watchlistedIds,
     location.key,
@@ -269,6 +278,8 @@ function MovieDetailsContent({ movieId }: { movieId: number }) {
   const movie = movieQuery.data
   const reviews = reviewsQuery.data?.reviews ?? []
   const kagoraMeter = reviewsQuery.data?.kagoraMeter ?? EMPTY_KAGORA_METER
+  const eligibility = reviewsQuery.data?.eligibility
+  const isReviewEligible = Boolean(reviewsQuery.isSuccess && eligibility?.eligible)
   const hasUserReview = isAuthenticated
     ? reviews.some((item) => {
         const authorId = typeof item.userId === 'string' ? item.userId : item.userId?._id
@@ -295,6 +306,9 @@ function MovieDetailsContent({ movieId }: { movieId: number }) {
   }
 
   const handleWriteOrEditReview = () => {
+    if (!isReviewEligible) {
+      return
+    }
     if (!isAuthenticated) {
       setPromptAction('review')
       return
@@ -328,6 +342,7 @@ function MovieDetailsContent({ movieId }: { movieId: number }) {
         isFavoritePending={pendingFavoriteIds.has(movie.tmdbId)}
         isWatchlistPending={pendingWatchlistIds.has(movie.tmdbId)}
         hasUserReview={hasUserReview}
+        canReview={isReviewEligible}
         onToggleFavorite={handleToggleFavorite}
         onToggleWatchlist={handleToggleWatchlist}
         onWriteOrEditReview={handleWriteOrEditReview}
@@ -347,6 +362,7 @@ function MovieDetailsContent({ movieId }: { movieId: number }) {
         tmdbId={movie.tmdbId}
         reviews={reviews}
         kagoraMeter={kagoraMeter}
+        eligibility={eligibility}
         isLoading={reviewsQuery.isLoading}
         isError={reviewsQuery.isError}
         composerOpen={composerOpen}

@@ -12,15 +12,21 @@ import { KagoraDial } from '@/features/reviews/components/KagoraDial'
 import { ReviewComposer } from '@/features/reviews/components/ReviewComposer'
 import { VerdictBadge } from '@/features/reviews/components/VerdictBadge'
 import { useReviewMutations } from '@/features/reviews/hooks/useMovieReviews'
+import {
+  DEFAULT_INELIGIBLE_ELIGIBILITY,
+  getIneligibleReviewNotice,
+} from '@/features/reviews/utils/reviewEligibility'
 import type {
   KagoraMeterSummary,
   MovieReview,
+  ReviewEligibility,
 } from '@/features/reviews/types/review.types'
 
 interface MovieReviewsSectionProps {
   tmdbId: number
   reviews: MovieReview[]
   kagoraMeter: KagoraMeterSummary
+  eligibility?: ReviewEligibility
   isLoading: boolean
   isError: boolean
   composerOpen: boolean
@@ -98,6 +104,7 @@ export function MovieReviewsSection({
   tmdbId,
   reviews,
   kagoraMeter,
+  eligibility,
   isLoading,
   isError,
   composerOpen,
@@ -117,11 +124,21 @@ export function MovieReviewsSection({
   const [editingReviewId, setEditingReviewId] = useState<string | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
+  const effectiveEligibility = eligibility ?? DEFAULT_INELIGIBLE_ELIGIBILITY
+  const isReviewEligible = !isLoading && !isError && effectiveEligibility.eligible
+  const ineligibleNotice = !isReviewEligible
+    ? getIneligibleReviewNotice(effectiveEligibility)
+    : null
+
   const existingUserReview = isAuthenticated
     ? reviews.find((item) => getReviewAuthor(item).id === currentUser?.id) ?? null
     : null
 
   const handlePrimaryAction = () => {
+    if (!isReviewEligible) {
+      return
+    }
+
     if (!isAuthenticated) {
       onRequireAuthForReview()
       return
@@ -160,15 +177,17 @@ export function MovieReviewsSection({
           </p>
         </div>
 
-        <Button
-          type="button"
-          variant={existingUserReview ? 'secondary' : 'primary'}
-          size="md"
-          onClick={handlePrimaryAction}
-        >
-          <HiOutlinePencilSquare className="h-4 w-4" aria-hidden="true" />
-          <span>{existingUserReview ? 'Edit your review' : 'Write a review'}</span>
-        </Button>
+        {isReviewEligible ? (
+          <Button
+            type="button"
+            variant={existingUserReview ? 'secondary' : 'primary'}
+            size="md"
+            onClick={handlePrimaryAction}
+          >
+            <HiOutlinePencilSquare className="h-4 w-4" aria-hidden="true" />
+            <span>{existingUserReview ? 'Edit your review' : 'Write a review'}</span>
+          </Button>
+        ) : null}
       </div>
 
       {!isError ? (
@@ -179,7 +198,7 @@ export function MovieReviewsSection({
         />
       ) : null}
 
-      {isAuthenticated && composerOpen && !existingUserReview ? (
+      {isReviewEligible && isAuthenticated && composerOpen && !existingUserReview ? (
         <div className="mt-7">
           <ReviewComposer
             mode="create"
@@ -212,6 +231,12 @@ export function MovieReviewsSection({
             description="Reviews for this film could not be fetched right now."
             onRetry={onRetry}
           />
+        ) : !isReviewEligible && reviews.length === 0 && ineligibleNotice ? (
+          <StateFeedback
+            eyebrow={ineligibleNotice.eyebrow}
+            title={ineligibleNotice.title}
+            description={ineligibleNotice.description}
+          />
         ) : reviews.length === 0 ? (
           <StateFeedback
             eyebrow="Empty Ledger"
@@ -231,10 +256,18 @@ export function MovieReviewsSection({
           />
         ) : (
           <div className="space-y-5">
+            {!isReviewEligible && ineligibleNotice ? (
+              <StateFeedback
+                eyebrow={ineligibleNotice.eyebrow}
+                title={ineligibleNotice.title}
+                description={ineligibleNotice.description}
+              />
+            ) : null}
             {reviews.map((item) => {
               const author = getReviewAuthor(item)
               const isOwner = Boolean(isAuthenticated && author.id && author.id === currentUser?.id)
               const isEditingThis =
+                isReviewEligible &&
                 isOwner &&
                 (editingReviewId === item._id ||
                   (composerOpen && existingUserReview?._id === item._id))
@@ -298,17 +331,19 @@ export function MovieReviewsSection({
 
                       {isOwner && !isConfirmingDelete ? (
                         <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingReviewId(item._id)
-                              setConfirmDeleteId(null)
-                            }}
-                            aria-label="Edit your review"
-                            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] border border-hairline bg-nocturne text-moonstone-muted transition-colors hover:border-verdant-soft/50 hover:text-moonstone"
-                          >
-                            <HiOutlinePencil className="h-3.5 w-3.5" aria-hidden="true" />
-                          </button>
+                          {isReviewEligible ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingReviewId(item._id)
+                                setConfirmDeleteId(null)
+                              }}
+                              aria-label="Edit your review"
+                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] border border-hairline bg-nocturne text-moonstone-muted transition-colors hover:border-verdant-soft/50 hover:text-moonstone"
+                            >
+                              <HiOutlinePencil className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          ) : null}
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(item._id)}

@@ -1,11 +1,33 @@
 import { apiClient } from '@/lib/axios'
 import type { ApiResponse } from '@/features/movies/types/movie.types'
 import { EMPTY_KAGORA_METER } from '@/features/reviews/constants/verdicts'
+import { DEFAULT_INELIGIBLE_ELIGIBILITY } from '@/features/reviews/utils/reviewEligibility'
 import type {
   MovieReview,
   MovieReviewsPayload,
+  ReviewEligibility,
   ReviewPayload,
 } from '@/features/reviews/types/review.types'
+
+function normalizeEligibility(raw: unknown): ReviewEligibility {
+  if (!raw || typeof raw !== 'object') {
+    return DEFAULT_INELIGIBLE_ELIGIBILITY
+  }
+
+  const candidate = raw as Partial<ReviewEligibility>
+  return {
+    eligible: Boolean(candidate.eligible),
+    reason:
+      candidate.reason === 'ELIGIBLE' ||
+      candidate.reason === 'UPCOMING' ||
+      candidate.reason === 'CANCELLED' ||
+      candidate.reason === 'RELEASE_DATE_UNAVAILABLE'
+        ? candidate.reason
+        : 'RELEASE_DATE_UNAVAILABLE',
+    releaseDate:
+      typeof candidate.releaseDate === 'string' ? candidate.releaseDate : null,
+  }
+}
 
 export async function fetchMovieReviews(
   tmdbId: number,
@@ -22,12 +44,14 @@ export async function fetchMovieReviews(
     return {
       reviews: payload,
       kagoraMeter: EMPTY_KAGORA_METER,
+      eligibility: DEFAULT_INELIGIBLE_ELIGIBILITY,
     }
   }
 
   return {
     reviews: Array.isArray(payload?.reviews) ? payload.reviews : [],
     kagoraMeter: payload?.kagoraMeter ?? EMPTY_KAGORA_METER,
+    eligibility: normalizeEligibility(payload?.eligibility),
   }
 }
 

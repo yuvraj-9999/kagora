@@ -1,4 +1,10 @@
 import { getImageUrl } from "../../shared/utils/image.js";
+import { parseValidCalendarDate } from "../reviews/review.eligibility.js";
+
+const extractReleaseYear = (rawDate) => {
+    const valid = parseValidCalendarDate(rawDate);
+    return valid ? Number(valid.slice(0, 4)) : null;
+};
 
 const mapMovieCard = (movie) => {
     return {
@@ -12,9 +18,7 @@ const mapMovieCard = (movie) => {
 
         releaseDate: movie.release_date,
 
-        releaseYear: movie.release_date
-            ? new Date(movie.release_date).getFullYear()
-            : null,
+        releaseYear: extractReleaseYear(movie.release_date),
 
         rating: movie.vote_average,
 
@@ -64,6 +68,30 @@ const mapCastMember = (actor) => ({
     profileUrl: getImageUrl(actor.profile_path),
 });
 
+const mapReleaseDates = (releaseDatesPayload) => {
+    const results = releaseDatesPayload?.results;
+    if (!Array.isArray(results)) {
+        return [];
+    }
+
+    return results
+        .filter((country) => country && typeof country === "object")
+        .map((country) => ({
+            iso_3166_1: typeof country.iso_3166_1 === "string" ? country.iso_3166_1 : "",
+            release_dates: Array.isArray(country.release_dates)
+                ? country.release_dates
+                      .filter((entry) => entry && typeof entry === "object")
+                      .map((entry) => ({
+                          type: Number(entry.type),
+                          release_date:
+                              typeof entry.release_date === "string"
+                                  ? entry.release_date
+                                  : "",
+                      }))
+                : [],
+        }));
+};
+
 export const mapMovieDetails = (movie) => {
 
     const directors = getCrewByJobs(movie.credits.crew, ["Director"]);
@@ -84,6 +112,8 @@ export const mapMovieDetails = (movie) => {
     homepage: movie.homepage,
 
     imdbId: movie.imdb_id,
+
+    releaseDates: mapReleaseDates(movie.release_dates),
 
     credits: {
         directors,
