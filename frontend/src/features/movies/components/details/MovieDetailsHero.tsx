@@ -1,13 +1,15 @@
 import { Link } from 'react-router'
 import {
-  HiBookmark,
-  HiHeart,
   HiOutlineArrowLeft,
-  HiOutlineBookmark,
-  HiOutlineHeart,
   HiOutlinePencilSquare,
   HiOutlineStar,
 } from 'react-icons/hi2'
+import {
+  PiFilmSlate,
+  PiFilmSlateFill,
+  PiHeartStraight,
+  PiHeartStraightFill,
+} from 'react-icons/pi'
 import { Button } from '@/components/ui/Button'
 import { CinemaArtworkImage } from '@/features/movies/components/CinemaArtworkImage'
 import { MovieMetaLine } from '@/features/movies/components/MovieMetaLine'
@@ -146,9 +148,9 @@ export function MovieDetailsHero({
                 onClick={onToggleFavorite}
               >
                 {isFavorited ? (
-                  <HiHeart className="h-4 w-4 text-copper" aria-hidden="true" />
+                  <PiHeartStraightFill className="h-4 w-4 shrink-0 text-copper" aria-hidden="true" />
                 ) : (
-                  <HiOutlineHeart className="h-4 w-4" aria-hidden="true" />
+                  <PiHeartStraight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
                 <span>
                   {isFavoritePending
@@ -168,9 +170,9 @@ export function MovieDetailsHero({
                 onClick={onToggleWatchlist}
               >
                 {isWatchlisted ? (
-                  <HiBookmark className="h-4 w-4 text-verdant-soft" aria-hidden="true" />
+                  <PiFilmSlateFill className="h-4 w-4 shrink-0 text-verdant-soft" aria-hidden="true" />
                 ) : (
-                  <HiOutlineBookmark className="h-4 w-4" aria-hidden="true" />
+                  <PiFilmSlate className="h-4 w-4 shrink-0" aria-hidden="true" />
                 )}
                 <span>
                   {isWatchlistPending

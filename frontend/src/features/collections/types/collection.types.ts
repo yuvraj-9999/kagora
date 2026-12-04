@@ -1,6 +1,4 @@
-import type { MovieSummary } from '@/features/movies/types/movie.types'
-
-export type CollectionTab = 'all' | 'favorites' | 'watchlist'
+export type CollectionShelfKind = 'favorites' | 'watchlist'
 
 export type CollectionSort =
   | 'recent'
@@ -8,9 +6,3 @@ export type CollectionSort =
   | 'rating'
   | 'release-desc'
   | 'release-asc'
-
-export interface CombinedCollectionItem {
-  movie: MovieSummary
-  inFavorites: boolean
-  inWatchlist: boolean
-}

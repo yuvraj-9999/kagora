@@ -1,13 +1,13 @@
 import { useEffect, useId, useRef } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { HiOutlineXMark } from 'react-icons/hi2'
 import {
-  HiBookmark,
-  HiHeart,
-  HiOutlineArrowRight,
-  HiOutlineBookmark,
-  HiOutlineHeart,
-  HiOutlineXMark,
-} from 'react-icons/hi2'
+  PiArrowRight,
+  PiFilmSlate,
+  PiFilmSlateFill,
+  PiHeartStraight,
+  PiHeartStraightFill,
+} from 'react-icons/pi'
 import { Button, LinkButton } from '@/components/ui/Button'
 import { CinemaArtworkImage } from '@/features/movies/components/CinemaArtworkImage'
 import { MovieMetaLine } from '@/features/movies/components/MovieMetaLine'
@@ -188,9 +188,9 @@ export function FilmPreviewModal({
                     onClick={() => onToggleFavorite(movie)}
                   >
                     {isFavorited ? (
-                      <HiHeart className="h-4 w-4 text-copper" aria-hidden="true" />
+                      <PiHeartStraightFill className="h-4 w-4 shrink-0 text-copper" aria-hidden="true" />
                     ) : (
-                      <HiOutlineHeart className="h-4 w-4" aria-hidden="true" />
+                      <PiHeartStraight className="h-4 w-4 shrink-0" aria-hidden="true" />
                     )}
                     <span>
                       {isFavoritePending
@@ -210,9 +210,9 @@ export function FilmPreviewModal({
                     onClick={() => onToggleWatchlist(movie)}
                   >
                     {isWatchlisted ? (
-                      <HiBookmark className="h-4 w-4 text-verdant-soft" aria-hidden="true" />
+                      <PiFilmSlateFill className="h-4 w-4 shrink-0 text-verdant-soft" aria-hidden="true" />
                     ) : (
-                      <HiOutlineBookmark className="h-4 w-4" aria-hidden="true" />
+                      <PiFilmSlate className="h-4 w-4 shrink-0" aria-hidden="true" />
                     )}
                     <span>
                       {isWatchlistPending
@@ -233,7 +233,7 @@ export function FilmPreviewModal({
                   className="border border-hairline-strong"
                 >
                   <span>View full details</span>
-                  <HiOutlineArrowRight className="h-4 w-4 text-verdant-soft" aria-hidden="true" />
+                  <PiArrowRight className="h-4 w-4 shrink-0 text-verdant-soft" aria-hidden="true" />
                 </LinkButton>
               </div>
             </div>

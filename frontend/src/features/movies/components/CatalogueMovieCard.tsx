@@ -1,11 +1,11 @@
 import { Link } from 'react-router'
 import {
-  HiBookmark,
-  HiHeart,
-  HiOutlineArrowUpRight,
-  HiOutlineBookmark,
-  HiOutlineHeart,
-} from 'react-icons/hi2'
+  PiArrowRight,
+  PiFilmSlate,
+  PiFilmSlateFill,
+  PiHeartStraight,
+  PiHeartStraightFill,
+} from 'react-icons/pi'
 import { CinemaArtworkImage } from '@/features/movies/components/CinemaArtworkImage'
 import { MovieMetaLine } from '@/features/movies/components/MovieMetaLine'
 import type { MovieSummary } from '@/features/movies/types/movie.types'
@@ -94,9 +94,9 @@ export function CatalogueMovieCard({
           )}
         >
           {isFavorited ? (
-            <HiHeart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <PiHeartStraightFill className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           ) : (
-            <HiOutlineHeart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <PiHeartStraight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           )}
           <span className="truncate">
             {isFavoritePending ? 'Saving...' : isFavorited ? 'Favourited' : 'Favourite'}
@@ -121,9 +121,9 @@ export function CatalogueMovieCard({
           )}
         >
           {isWatchlisted ? (
-            <HiBookmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <PiFilmSlateFill className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           ) : (
-            <HiOutlineBookmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <PiFilmSlate className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           )}
           <span className="truncate">
             {isWatchlistPending ? 'Saving...' : isWatchlisted ? 'Watchlisted' : 'Watchlist'}
@@ -137,7 +137,7 @@ export function CatalogueMovieCard({
           title="View full details"
           className="inline-flex min-h-[38px] min-w-[38px] shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-nocturne-surface/80 text-moonstone-muted transition-colors duration-200 hover:border-verdant-soft/50 hover:text-verdant-soft"
         >
-          <HiOutlineArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <PiArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         </Link>
       </div>
     </article>

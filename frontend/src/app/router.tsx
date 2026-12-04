@@ -7,6 +7,7 @@ import { MovieDetailsPage } from '@/features/movies/pages/MovieDetailsPage'
 import { PeoplePage } from '@/features/people/pages/PeoplePage'
 import { PersonDetailsPage } from '@/features/people/pages/PersonDetailsPage'
 import { CollectionsPage } from '@/features/collections/pages/CollectionsPage'
+import { CollectionDetailPage } from '@/features/collections/pages/CollectionDetailPage'
 import { CompanionPage } from '@/features/companion/pages/CompanionPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
@@ -55,6 +56,14 @@ export const router = createBrowserRouter([
           {
             path: 'collections',
             element: <CollectionsPage />,
+          },
+          {
+            path: 'collections/favorites',
+            element: <CollectionDetailPage collection="favorites" />,
+          },
+          {
+            path: 'collections/watchlist',
+            element: <CollectionDetailPage collection="watchlist" />,
           },
           {
             path: 'companion',

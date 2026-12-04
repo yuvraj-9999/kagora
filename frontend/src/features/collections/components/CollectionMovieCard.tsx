@@ -1,52 +1,48 @@
 import { Link } from 'react-router'
-import {
-  HiBookmark,
-  HiHeart,
-  HiOutlineXMark,
-} from 'react-icons/hi2'
+import { HiOutlineArrowPath, HiOutlineXMark } from 'react-icons/hi2'
+import type { CollectionShelfKind } from '@/features/collections/types/collection.types'
 import { CinemaArtworkImage } from '@/features/movies/components/CinemaArtworkImage'
 import { MovieMetaLine } from '@/features/movies/components/MovieMetaLine'
-import type {
-  CollectionTab,
-  CombinedCollectionItem,
-} from '@/features/collections/types/collection.types'
+import type { MovieSummary } from '@/features/movies/types/movie.types'
 import { cn } from '@/lib/cn'
 
 interface CollectionMovieCardProps {
-  item: CombinedCollectionItem
-  activeTab: CollectionTab
+  movie: MovieSummary
+  shelf: CollectionShelfKind
   fromCollectionsUrl: string
-  isFavoritePending: boolean
-  isWatchlistPending: boolean
-  onRemoveFavorite: (tmdbId: number) => void
-  onRemoveWatchlist: (tmdbId: number) => void
+  isPending: boolean
+  onRemove: (tmdbId: number) => void
 }
 
 export function CollectionMovieCard({
-  item,
-  activeTab,
+  movie,
+  shelf,
   fromCollectionsUrl,
-  isFavoritePending,
-  isWatchlistPending,
-  onRemoveFavorite,
-  onRemoveWatchlist,
+  isPending,
+  onRemove,
 }: CollectionMovieCardProps) {
-  const { movie, inFavorites, inWatchlist } = item
   const movieLinkState = { fromCollections: fromCollectionsUrl }
-
-  const showRemoveFavorite =
-    inFavorites && (activeTab === 'favorites' || activeTab === 'all')
-  const showRemoveWatchlist =
-    inWatchlist && (activeTab === 'watchlist' || activeTab === 'all')
+  const removeLabel =
+    shelf === 'favorites'
+      ? `Remove ${movie.title} from favourites`
+      : `Remove ${movie.title} from watchlist`
 
   return (
-    <article className="flex flex-col">
-      <Link
-        to={`/movies/${movie.tmdbId}`}
-        state={movieLinkState}
-        className="group block focus-visible:outline-none"
+    <article className="group/card flex flex-col">
+      <div
+        className={cn(
+          'relative aspect-[2/3] overflow-hidden rounded-[4px] border border-hairline bg-nocturne-surface transition-[border-color] duration-300',
+          shelf === 'favorites'
+            ? 'group-hover/card:border-hairline-ember'
+            : 'group-hover/card:border-hairline-verdant',
+        )}
       >
-        <div className="relative aspect-[2/3] overflow-hidden rounded-[4px] border border-hairline bg-nocturne-surface transition-[border-color] duration-300 group-hover:border-hairline-verdant group-focus-visible:ring-2 group-focus-visible:ring-verdant-soft">
+        <Link
+          to={`/movies/${movie.tmdbId}`}
+          state={movieLinkState}
+          aria-label={`View ${movie.title}`}
+          className="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-verdant-soft"
+        >
           <CinemaArtworkImage
             url={movie.posterUrl}
             alt={`${movie.title} poster`}
@@ -54,93 +50,63 @@ export function CollectionMovieCard({
             year={movie.releaseYear}
             kind="poster"
             size="card"
-            sizes="(max-width: 639px) 46vw, (max-width: 1023px) 30vw, (max-width: 1279px) 22vw, 18vw"
+            sizes="(max-width: 639px) 44vw, (max-width: 767px) 30vw, (max-width: 1023px) 22vw, (max-width: 1279px) 18vw, 15vw"
             loading="lazy"
-            imageClassName="group-hover:scale-[1.03] motion-reduce:group-hover:scale-100"
+            imageClassName="group-hover/card:scale-[1.03] motion-reduce:group-hover/card:scale-100"
           />
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-nocturne/85 via-nocturne/35 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-nocturne/75 to-transparent opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
           />
+        </Link>
 
-          {activeTab === 'all' ? (
-            <div className="pointer-events-none absolute right-2 bottom-2 left-2 flex flex-wrap gap-1.5">
-              {inFavorites ? (
-                <span className="inline-flex items-center gap-1 rounded-[3px] border border-hairline-ember bg-nocturne/85 px-2 py-0.5 text-[10px] font-medium tracking-[0.06em] text-copper uppercase backdrop-blur-xs">
-                  <HiHeart className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>Favourite</span>
-                </span>
-              ) : null}
-              {inWatchlist ? (
-                <span className="inline-flex items-center gap-1 rounded-[3px] border border-hairline-verdant bg-nocturne/85 px-2 py-0.5 text-[10px] font-medium tracking-[0.06em] text-verdant-soft uppercase backdrop-blur-xs">
-                  <HiBookmark className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>Watchlist</span>
-                </span>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-
-        <div className="mt-3">
-          <h2 className="line-clamp-1 font-sans text-sm font-medium text-moonstone transition-colors duration-200 group-hover:text-verdant-soft">
-            {movie.title}
-          </h2>
-
-          <MovieMetaLine
-            releaseYear={movie.releaseYear}
-            language={movie.language}
-            rating={movie.rating}
-            className="mt-1"
-          />
-        </div>
-      </Link>
-
-      <div className="mt-3 flex flex-col gap-2 pt-0.5">
-        {showRemoveFavorite ? (
-          <button
-            type="button"
-            disabled={isFavoritePending}
-            aria-label={`Remove ${movie.title} from favourites`}
-            onClick={() => onRemoveFavorite(movie.tmdbId)}
-            className={cn(
-              'inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-55',
-              'border-hairline-ember bg-ember-deep/35 text-copper hover:bg-ember-deep/65 hover:text-moonstone',
-            )}
-          >
-            <HiOutlineXMark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">
-              {isFavoritePending
-                ? 'Removing...'
-                : activeTab === 'all'
-                  ? 'Remove Favourite'
-                  : 'Remove from Favourites'}
-            </span>
-          </button>
-        ) : null}
-
-        {showRemoveWatchlist ? (
-          <button
-            type="button"
-            disabled={isWatchlistPending}
-            aria-label={`Remove ${movie.title} from watchlist`}
-            onClick={() => onRemoveWatchlist(movie.tmdbId)}
-            className={cn(
-              'inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-55',
-              'border-hairline-strong bg-nocturne-surface/85 text-moonstone-secondary hover:border-hairline-verdant hover:bg-nocturne-elevated hover:text-moonstone',
-            )}
-          >
-            <HiOutlineXMark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">
-              {isWatchlistPending
-                ? 'Removing...'
-                : activeTab === 'all'
-                  ? 'Remove Watchlist'
-                  : 'Remove from Watchlist'}
-            </span>
-          </button>
-        ) : null}
+        <button
+          type="button"
+          disabled={isPending}
+          aria-label={removeLabel}
+          title={
+            isPending
+              ? 'Removing...'
+              : shelf === 'favorites'
+                ? 'Remove from Favourites'
+                : 'Remove from Watchlist'
+          }
+          onClick={() => onRemove(movie.tmdbId)}
+          className={cn(
+            'absolute top-2 right-2 z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] border border-hairline-strong bg-nocturne/85 text-moonstone-secondary backdrop-blur-xs transition-[opacity,border-color,background-color,color] duration-200 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-verdant-soft focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-75',
+            shelf === 'favorites'
+              ? 'hover:border-hairline-ember hover:bg-ember-deep/90 hover:text-moonstone'
+              : 'hover:border-hairline-verdant hover:bg-verdant-deep/90 hover:text-moonstone',
+            isPending
+              ? 'opacity-100'
+              : 'opacity-90 md:opacity-0 md:group-hover/card:opacity-100 md:group-focus-within/card:opacity-100',
+          )}
+        >
+          {isPending ? (
+            <HiOutlineArrowPath className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+          ) : (
+            <HiOutlineXMark className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+        </button>
       </div>
+
+      <Link
+        to={`/movies/${movie.tmdbId}`}
+        state={movieLinkState}
+        className="mt-2.5 block focus-visible:outline-none"
+      >
+        <h3 className="line-clamp-1 font-sans text-sm font-medium text-moonstone-secondary transition-colors duration-200 group-hover/card:text-verdant-soft">
+          {movie.title}
+        </h3>
+
+        <MovieMetaLine
+          releaseYear={movie.releaseYear}
+          language={movie.language}
+          rating={movie.rating}
+          className="mt-1"
+        />
+      </Link>
     </article>
   )
 }
@@ -149,9 +115,8 @@ export function CollectionMovieSkeleton({ className }: { className?: string }) {
   return (
     <div aria-hidden="true" className={className}>
       <div className="aspect-[2/3] animate-pulse rounded-[4px] border border-hairline bg-nocturne-surface" />
-      <div className="mt-3 h-4 w-4/5 animate-pulse bg-nocturne-elevated" />
+      <div className="mt-2.5 h-4 w-4/5 animate-pulse bg-nocturne-elevated" />
       <div className="mt-1.5 h-3 w-2/5 animate-pulse bg-nocturne-surface" />
-      <div className="mt-3 h-[38px] w-full animate-pulse rounded-[4px] bg-nocturne-surface/70" />
     </div>
   )
 }
