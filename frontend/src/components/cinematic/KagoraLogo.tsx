@@ -1,12 +1,13 @@
 import { cn } from '@/lib/cn'
 
 interface KagoraLogoProps {
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'xs' | 'sm' | 'md' | 'lg'
   showWordmark?: boolean
   className?: string
 }
 
 const sizeMap = {
+  xs: 'h-4 w-4',
   sm: 'h-6 w-6',
   md: 'h-7 w-7',
   lg: 'h-9 w-9',

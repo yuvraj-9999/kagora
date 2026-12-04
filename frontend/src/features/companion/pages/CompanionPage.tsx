@@ -349,21 +349,12 @@ export function CompanionPage() {
       ? activeStream
       : null
 
-  const activeConversation = validConversationId
-    ? detailQuery.data ??
-      conversationsQuery.data?.find((c) => c._id === validConversationId)
-    : undefined
-
   const isDetailNotFound =
     isInvalidConversationParam ||
     (axios.isAxiosError(detailQuery.error) && detailQuery.error.response?.status === 404)
 
-  const headerTitle = validConversationId
-    ? activeConversation?.title || 'Dialogue'
-    : 'New Conversation'
-
   return (
-    <div className="nocturne-companion-chamber flex min-h-[calc(100dvh-var(--kagora-header-height))] flex-col lg:flex-row">
+    <div className="nocturne-companion-chamber flex h-full min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
       <CompanionSidebar
         conversations={conversationsQuery.data ?? []}
         activeConversationId={validConversationId}
@@ -382,33 +373,25 @@ export function CompanionPage() {
         onDeleteConversation={handleDeleteConversation}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Compact workspace bar */}
-        <div className="flex items-center justify-between gap-3 border-b border-hairline bg-nocturne/75 px-4 py-3 backdrop-blur-xs sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        {/* Compact mobile/tablet navigation bar; hidden on desktop where sidebar shows the archive */}
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-hairline bg-nocturne/60 px-4 py-2.5 backdrop-blur-xs sm:px-6 lg:hidden">
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(true)}
               aria-label="Open conversation history"
-              className="inline-flex min-h-[38px] min-w-[38px] cursor-pointer items-center justify-center rounded-[4px] border border-hairline-strong bg-nocturne-surface text-moonstone-secondary transition-colors hover:border-verdant-soft/50 hover:text-moonstone lg:hidden"
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-[4px] border border-hairline-strong bg-nocturne-surface px-3 text-xs font-medium text-moonstone-secondary transition-colors hover:border-verdant-soft/50 hover:text-moonstone cursor-pointer"
             >
-              <HiOutlineBars3BottomLeft className="h-4 w-4" aria-hidden="true" />
+              <HiOutlineBars3BottomLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>History</span>
             </button>
-
-            <div className="min-w-0">
-              <p className="text-[10px] font-medium tracking-[0.14em] text-verdant-soft uppercase">
-                Companion V1
-              </p>
-              <p className="line-clamp-1 font-display text-lg text-moonstone sm:text-xl">
-                {headerTitle}
-              </p>
-            </div>
           </div>
 
           <button
             type="button"
             onClick={handleNewConversation}
-            className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] border border-hairline-strong bg-nocturne-surface/85 px-3 text-xs font-medium text-moonstone-secondary transition-colors hover:border-verdant-soft/50 hover:text-moonstone lg:hidden"
+            className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] border border-hairline-strong bg-nocturne-surface/85 px-3 text-xs font-medium text-moonstone-secondary transition-colors hover:border-verdant-soft/50 hover:text-moonstone"
           >
             <HiOutlinePlus className="h-3.5 w-3.5 text-verdant-soft" aria-hidden="true" />
             <span>New</span>
@@ -420,24 +403,23 @@ export function CompanionPage() {
           {liveAnnouncement}
         </div>
 
-        <div className="flex flex-1 flex-col overflow-y-auto">
-          <CompanionMessageThread
-            messages={validConversationId ? detailQuery.data?.messages ?? [] : []}
-            activeStream={currentStreamForActiveView}
-            isLoadingHistory={Boolean(validConversationId && detailQuery.isLoading)}
-            isHistoryError={Boolean(
-              isInvalidConversationParam ||
-                (validConversationId && detailQuery.isError),
-            )}
-            isNotFoundError={isDetailNotFound}
-            onRetryHistory={() => {
-              void detailQuery.refetch()
-            }}
-            onResetToNew={handleNewConversation}
-            onSelectStarterPrompt={handleSelectStarterPrompt}
-            onRetryStream={handleRetryStream}
-          />
-        </div>
+        <CompanionMessageThread
+          conversationKey={validConversationId ?? 'new'}
+          messages={validConversationId ? detailQuery.data?.messages ?? [] : []}
+          activeStream={currentStreamForActiveView}
+          isLoadingHistory={Boolean(validConversationId && detailQuery.isLoading)}
+          isHistoryError={Boolean(
+            isInvalidConversationParam ||
+              (validConversationId && detailQuery.isError),
+          )}
+          isNotFoundError={isDetailNotFound}
+          onRetryHistory={() => {
+            void detailQuery.refetch()
+          }}
+          onResetToNew={handleNewConversation}
+          onSelectStarterPrompt={handleSelectStarterPrompt}
+          onRetryStream={handleRetryStream}
+        />
 
         <CompanionComposer
           draft={draft}

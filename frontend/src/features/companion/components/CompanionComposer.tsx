@@ -47,12 +47,12 @@ export function CompanionComposer({
   }
 
   return (
-    <div className="border-t border-hairline bg-nocturne/95 backdrop-blur-md">
+    <div className="shrink-0 border-t border-hairline/60 bg-nocturne/35 backdrop-blur-xs">
       <form
         onSubmit={handleSubmit}
-        className="mx-auto w-full max-w-3xl px-4 py-3.5 sm:px-6 sm:py-4"
+        className="mx-auto w-full max-w-3xl px-4 pt-3 pb-4 sm:px-6 sm:pt-3.5 sm:pb-5"
       >
-        <div className="rounded-[4px] border border-hairline-strong bg-nocturne-surface/90 p-2.5 transition-colors focus-within:border-verdant-soft">
+        <div className="rounded-[13px] border border-hairline bg-nocturne-surface/40 px-3.5 py-2 transition-[border-color,background-color] duration-200 hover:border-hairline-verdant focus-within:border-verdant-soft/75 focus-within:bg-nocturne-surface/60">
           <label htmlFor="companion-composer-input" className="sr-only">
             Ask Kagora Companion about films
           </label>
@@ -66,10 +66,10 @@ export function CompanionComposer({
             onChange={(event) => onDraftChange(event.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ask for a mood, film recommendation, director, or twist..."
-            className="max-h-40 min-h-[52px] w-full resize-none bg-transparent px-1.5 py-1 text-sm leading-relaxed text-moonstone placeholder:text-moonstone-subtle focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            className="max-h-40 min-h-[48px] w-full resize-none bg-transparent py-1 text-sm leading-relaxed text-moonstone placeholder:text-moonstone-subtle focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
           />
 
-          <div className="mt-2 flex items-center justify-between gap-3 border-t border-hairline/70 pt-2">
+          <div className="mt-1.5 flex items-center justify-between gap-3 pt-1">
             <div className="flex items-center gap-3 text-[11px] text-moonstone-subtle">
               <span className="hidden sm:inline">
                 Enter to send · Shift + Enter for new line

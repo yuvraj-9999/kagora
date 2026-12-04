@@ -28,7 +28,6 @@ export function PopularShowcase({
   const [railState, setRailState] = useState<FloatingProjectionRailState | null>(null)
 
   const displayMovies = movies.slice(0, 12)
-  const activeMovie = railState ? displayMovies[railState.activeIndex] : undefined
 
   const railControls =
     !isLoading && !isError && displayMovies.length > 0 && railState ? (
@@ -74,13 +73,8 @@ export function PopularShowcase({
 
       <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-22 lg:px-12">
         <SectionHeader
-          eyebrow="Floating Projection Reel"
+          eyebrow="In Focus"
           title="Popular Cinema"
-          description={
-            activeMovie
-              ? `Centered frame: ${activeMovie.title}`
-              : 'Swipe or step horizontally through widely watched releases.'
-          }
           actionLabel="Browse All"
           actionTo="/movies"
           rightSlot={railControls}

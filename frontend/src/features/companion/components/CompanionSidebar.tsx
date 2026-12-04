@@ -263,7 +263,7 @@ export function CompanionSidebar(props: CompanionSidebarProps) {
     <>
       <aside
         aria-label="Conversation archive"
-        className="hidden w-72 shrink-0 border-r border-hairline lg:block xl:w-80"
+        className="hidden h-full min-h-0 w-72 shrink-0 overflow-hidden border-r border-hairline lg:flex lg:flex-col xl:w-80"
       >
         <SidebarContent {...props} />
       </aside>
