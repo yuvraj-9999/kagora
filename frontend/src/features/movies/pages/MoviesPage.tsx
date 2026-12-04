@@ -406,7 +406,6 @@ export function MoviesPage() {
                   <CatalogueMovieCard
                     key={movie.tmdbId}
                     movie={movie}
-                    fromCatalogueUrl={currentUrlWithQuery}
                     isFavorited={favoritedIds.has(movie.tmdbId)}
                     isWatchlisted={watchlistedIds.has(movie.tmdbId)}
                     isFavoritePending={pendingFavoriteIds.has(movie.tmdbId)}

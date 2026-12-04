@@ -1,6 +1,4 @@
-import { Link } from 'react-router'
 import {
-  PiArrowRight,
   PiFilmSlate,
   PiFilmSlateFill,
   PiHeartStraight,
@@ -13,7 +11,6 @@ import { cn } from '@/lib/cn'
 
 interface CatalogueMovieCardProps {
   movie: MovieSummary
-  fromCatalogueUrl?: string
   isFavorited: boolean
   isWatchlisted: boolean
   isFavoritePending: boolean
@@ -25,7 +22,6 @@ interface CatalogueMovieCardProps {
 
 export function CatalogueMovieCard({
   movie,
-  fromCatalogueUrl,
   isFavorited,
   isWatchlisted,
   isFavoritePending,
@@ -129,16 +125,6 @@ export function CatalogueMovieCard({
             {isWatchlistPending ? 'Saving...' : isWatchlisted ? 'Watchlisted' : 'Watchlist'}
           </span>
         </button>
-
-        <Link
-          to={`/movies/${movie.tmdbId}`}
-          state={fromCatalogueUrl ? { fromCatalogue: fromCatalogueUrl } : undefined}
-          aria-label={`View full details for ${movie.title}`}
-          title="View full details"
-          className="inline-flex min-h-[38px] min-w-[38px] shrink-0 items-center justify-center rounded-[4px] border border-hairline bg-nocturne-surface/80 text-moonstone-muted transition-colors duration-200 hover:border-verdant-soft/50 hover:text-verdant-soft"
-        >
-          <PiArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        </Link>
       </div>
     </article>
   )
