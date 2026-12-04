@@ -1,5 +1,6 @@
 import IORedis from "ioredis";
 import env from "../../config/env.js";
+import { logSafeError } from "../../shared/logging/safeError.js";
 
 export const bullmqConnection = new IORedis(
     env.REDIS_URL,
@@ -20,7 +21,7 @@ bullmqConnection.on("reconnecting", (delay) => {
 });
 
 bullmqConnection.on("error", (error) => {
-    console.error("Redis connection error:", error.message);
+    logSafeError("Redis connection error:", error);
 });
 
 bullmqConnection.on("close", () => {

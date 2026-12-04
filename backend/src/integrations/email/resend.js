@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import env from "../../config/env.js";
 import AppError from "../../shared/errors/AppError.js";
+import { logSafeError } from "../../shared/logging/safeError.js";
 import {
     renderPasswordResetEmail,
     renderVerificationEmail,
@@ -13,7 +14,7 @@ const sendEmail = async (payload) => {
         const response = await resend.emails.send(payload);
 
         if (response?.error) {
-            console.error("Email delivery failed:", response.error.message || "Unknown email error");
+            logSafeError("Email delivery failed:", response.error);
             throw new AppError("Failed to send email. Please try again later.", 502);
         }
 
@@ -23,7 +24,7 @@ const sendEmail = async (payload) => {
             throw error;
         }
 
-        console.error("Email delivery error:", error?.message || "Unknown email error");
+        logSafeError("Email delivery error:", error);
         throw new AppError("Failed to send email. Please try again later.", 502);
     }
 };

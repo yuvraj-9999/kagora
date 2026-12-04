@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import env from "../../config/env.js";
+import { logSafeError } from "../../shared/logging/safeError.js";
 
 export const connectDB = async () => {
     try {
@@ -7,7 +8,7 @@ export const connectDB = async () => {
 
         console.log("MongoDB connected");
     } catch (error) {
-        console.error("MongoDB connection failed", error);
+        logSafeError("MongoDB connection failed:", error);
         process.exit(1);
     }
 };

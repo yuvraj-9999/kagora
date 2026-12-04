@@ -1,6 +1,11 @@
 
+import { logSafeError } from "../shared/logging/safeError.js";
+
 const errorHandler = (err, req, res, next) => {
-    console.error(err);
+    logSafeError("Request error:", err, {
+        method: req.method,
+        path: req.originalUrl || req.url,
+    });
 
     if (res.headersSent) {
         return next(err);
