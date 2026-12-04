@@ -18,6 +18,7 @@ import { CatalogueToolbar } from '@/features/movies/components/CatalogueToolbar'
 import { FilmPreviewModal } from '@/features/movies/components/FilmPreviewModal'
 import { MoviePosterSkeleton } from '@/features/movies/components/MoviePosterCard'
 import { useCatalogueMovies, useMovieDetails } from '@/features/movies/hooks/useMovies'
+import { useBatchMovieVerdicts } from '@/features/reviews/hooks/useMovieReviews'
 import type { CatalogueFeed, MovieSummary } from '@/features/movies/types/movie.types'
 import { notify } from '@/lib/notifications'
 
@@ -120,6 +121,12 @@ export function MoviesPage() {
       return true
     })
   }, [catalogueQuery.data])
+
+  const movieIds = useMemo(
+    () => movies.map((item) => item.tmdbId),
+    [movies],
+  )
+  const { data: batchVerdicts } = useBatchMovieVerdicts(movieIds)
 
   const matchedCatalogueFilm = useMemo(
     () =>
@@ -406,6 +413,7 @@ export function MoviesPage() {
                   <CatalogueMovieCard
                     key={movie.tmdbId}
                     movie={movie}
+                    kagoraMeter={batchVerdicts?.[String(movie.tmdbId)]}
                     isFavorited={favoritedIds.has(movie.tmdbId)}
                     isWatchlisted={watchlistedIds.has(movie.tmdbId)}
                     isFavoritePending={pendingFavoriteIds.has(movie.tmdbId)}

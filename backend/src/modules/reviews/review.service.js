@@ -76,6 +76,52 @@ export const getMovieReviewsSummary = async (tmdbId) => {
     };
 };
 
+export const getBatchMovieVerdicts = async (tmdbIds) => {
+    if (!Array.isArray(tmdbIds) || tmdbIds.length === 0) {
+        return {};
+    }
+
+    const movies = await movieRepository.findByTmdbIds(tmdbIds);
+    if (!Array.isArray(movies) || movies.length === 0) {
+        return {};
+    }
+
+    const tmdbIdByMovieId = new Map();
+    const movieObjectIds = [];
+
+    for (const movie of movies) {
+        if (!movie?._id || !movie?.tmdbId) continue;
+        tmdbIdByMovieId.set(movie._id.toString(), movie.tmdbId);
+        movieObjectIds.push(movie._id);
+    }
+
+    if (movieObjectIds.length === 0) {
+        return {};
+    }
+
+    const aggregatedRows = await reviewRepository.aggregateVerdictsByMovies(movieObjectIds);
+    const rowsByTmdbId = new Map();
+
+    for (const row of aggregatedRows) {
+        const movieId = row?._id?.movieId?.toString();
+        const verdict = row?._id?.verdict;
+        const tmdbId = movieId ? tmdbIdByMovieId.get(movieId) : undefined;
+        if (!tmdbId || !verdict) continue;
+
+        if (!rowsByTmdbId.has(tmdbId)) {
+            rowsByTmdbId.set(tmdbId, []);
+        }
+        rowsByTmdbId.get(tmdbId).push({ _id: verdict, count: row.count });
+    }
+
+    const verdicts = {};
+    for (const [tmdbId, rows] of rowsByTmdbId.entries()) {
+        verdicts[String(tmdbId)] = computeKagoraMeter(rows);
+    }
+
+    return verdicts;
+};
+
 export const getReviewsByUser = async (userId) => {
     const reviews = await reviewRepository.findByUser(userId);
 

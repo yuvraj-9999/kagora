@@ -544,4 +544,82 @@ describe("Verdict system calculation, validation, API, AI tools, and migration",
             assert.equal(secondRun.modifiedCount, 0);
         });
     });
+
+    describe("Batch movie verdicts endpoint (/api/v1/reviews/movies/verdicts)", () => {
+        const originals = {
+            movieFind: Movie.find,
+            reviewAggregate: Review.aggregate,
+        };
+
+        after(() => {
+            Movie.find = originals.movieFind;
+            Review.aggregate = originals.reviewAggregate;
+        });
+
+        test("returns batched Kagora Dial summaries across UNRATED, PROVISIONAL, and all four OFFICIAL verdicts in one query", async () => {
+            const id101 = new mongoose.Types.ObjectId();
+            const id102 = new mongoose.Types.ObjectId();
+            const id103 = new mongoose.Types.ObjectId();
+            const id104 = new mongoose.Types.ObjectId();
+            const id105 = new mongoose.Types.ObjectId();
+
+            let aggregateCalls = 0;
+
+            Movie.find = (filter) => ({
+                lean: async () => {
+                    const requested = new Set(filter?.tmdbId?.$in ?? []);
+                    return [
+                        { _id: id101, tmdbId: 101 },
+                        { _id: id102, tmdbId: 102 },
+                        { _id: id103, tmdbId: 103 },
+                        { _id: id104, tmdbId: 104 },
+                        { _id: id105, tmdbId: 105 },
+                    ].filter((m) => requested.has(m.tmdbId));
+                },
+            });
+
+            Review.aggregate = async () => {
+                aggregateCalls += 1;
+                return [
+                    { _id: { movieId: id101, verdict: "ABSOLUTE_CINEMA" }, count: 5 },
+                    { _id: { movieId: id102, verdict: "CERTIFIED_BANGER" }, count: 5 },
+                    { _id: { movieId: id103, verdict: "LOWKEY_GOOD" }, count: 5 },
+                    { _id: { movieId: id104, verdict: "BRO_NEVER_AGAIN" }, count: 5 },
+                    { _id: { movieId: id105, verdict: "ABSOLUTE_CINEMA" }, count: 3 },
+                ];
+            };
+
+            const app = createApp({ trustProxy: false });
+            const { baseUrl, close } = await startTestServer(app);
+
+            try {
+                const badReq = await fetch(`${baseUrl}/api/v1/reviews/movies/verdicts?tmdbIds=abc`);
+                assert.equal(badReq.status, 400);
+
+                const res = await fetch(
+                    `${baseUrl}/api/v1/reviews/movies/verdicts?tmdbIds=101,102,103,104,105,106,101`
+                );
+                assert.equal(res.status, 200);
+                const json = await res.json();
+                assert.equal(json.success, true);
+                assert.equal(aggregateCalls, 1);
+
+                assert.equal(json.data["101"].status, "OFFICIAL");
+                assert.equal(json.data["101"].overallVerdict, "ABSOLUTE_CINEMA");
+                assert.equal(json.data["102"].status, "OFFICIAL");
+                assert.equal(json.data["102"].overallVerdict, "CERTIFIED_BANGER");
+                assert.equal(json.data["103"].status, "OFFICIAL");
+                assert.equal(json.data["103"].overallVerdict, "LOWKEY_GOOD");
+                assert.equal(json.data["104"].status, "OFFICIAL");
+                assert.equal(json.data["104"].overallVerdict, "BRO_NEVER_AGAIN");
+
+                // Provisional (3 reviews) and Unrated (106 absent)
+                assert.equal(json.data["105"].status, "PROVISIONAL");
+                assert.equal(json.data["105"].totalReviews, 3);
+                assert.equal(json.data["106"], undefined);
+            } finally {
+                await close();
+            }
+        });
+    });
 });

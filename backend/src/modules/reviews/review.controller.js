@@ -1,5 +1,6 @@
 import {
     createReview,
+    getBatchMovieVerdicts,
     getMovieReviewsSummary,
     updateReview,
     deleteReview,
@@ -42,6 +43,21 @@ export const getMovieReviewsController = async (req, res, next) => {
             data: result,
         });
 
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const getBatchMovieVerdictsController = async (req, res, next) => {
+    try {
+        const { tmdbIds } = req.validated;
+
+        const verdicts = await getBatchMovieVerdicts(tmdbIds);
+
+        return res.status(200).json({
+            success: true,
+            data: verdicts,
+        });
     } catch (error) {
         next(error);
     }

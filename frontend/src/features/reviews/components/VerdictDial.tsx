@@ -19,9 +19,10 @@ interface ArcSegment {
 
 const CX = 130
 const CY = 124
-const RADIUS = 90
-const RIM_RADIUS = 99
-const OUTER_RING_RADIUS = 107
+const RADIUS = 91
+const RIM_RADIUS = 100
+const INNER_RIM_RADIUS = 83
+const OUTER_RING_RADIUS = 109
 const INNER_RING_RADIUS = 74
 
 const SEGMENTS: ArcSegment[] = [
@@ -59,17 +60,16 @@ export function VerdictDial({ status, overallVerdict }: VerdictDialProps) {
 
   // Needle starts upright (270 deg) and rotates smoothly to the active verdict midpoint.
   const needleRotationDeg = activeSegment ? activeSegment.midDeg - 270 : -96
-  const needleColor =
-    isUnrated
-      ? '#6F6A64'
-      : activeConfig?.isRoyal
-        ? '#D8BC79'
-        : activeConfig?.hex ?? '#C7C3B8'
+  const needleColor = isUnrated
+    ? '#8F8A81'
+    : status === 'PROVISIONAL'
+      ? '#D8BC79'
+      : '#E5CA87'
 
   const tickAngles = [174, 196.5, 221, 245.5, 270, 294.5, 319, 343.5, 366]
 
   return (
-    <div className="relative mx-auto w-full max-w-[240px] sm:max-w-[256px]">
+    <div className="relative mx-auto w-full max-w-[272px] sm:max-w-[292px]">
       <svg
         viewBox="0 0 260 148"
         role="img"
@@ -86,8 +86,8 @@ export function VerdictDial({ status, overallVerdict }: VerdictDialProps) {
           fill="none"
           stroke={
             activeConfig?.isRoyal
-              ? 'rgba(216, 188, 121, 0.24)'
-              : 'rgba(199, 195, 184, 0.14)'
+              ? 'rgba(216, 188, 121, 0.34)'
+              : 'rgba(199, 195, 184, 0.22)'
           }
           strokeWidth="1"
         />
@@ -95,19 +95,19 @@ export function VerdictDial({ status, overallVerdict }: VerdictDialProps) {
         <path
           d={describeArc(CX, CY, INNER_RING_RADIUS, 174, 366)}
           fill="none"
-          stroke="rgba(199, 195, 184, 0.1)"
+          stroke="rgba(199, 195, 184, 0.16)"
           strokeWidth="1"
           strokeDasharray={status === 'PROVISIONAL' ? '3 4' : undefined}
         />
 
-        {/* Restrained outer perimeter ticks */}
+        {/* Restrained outer perimeter ticks: major boundaries accented, midpoints subtle */}
         {tickAngles.map((angle, idx) => {
           const isMajor = idx % 2 === 0
           const outer = polarToCartesian(CX, CY, OUTER_RING_RADIUS, angle)
           const inner = polarToCartesian(
             CX,
             CY,
-            isMajor ? OUTER_RING_RADIUS - 5.5 : OUTER_RING_RADIUS - 3,
+            isMajor ? OUTER_RING_RADIUS - 7 : OUTER_RING_RADIUS - 3.5,
             angle,
           )
           return (
@@ -118,9 +118,13 @@ export function VerdictDial({ status, overallVerdict }: VerdictDialProps) {
               x2={outer.x.toFixed(2)}
               y2={outer.y.toFixed(2)}
               stroke={
-                isMajor ? 'rgba(199, 195, 184, 0.28)' : 'rgba(199, 195, 184, 0.14)'
+                isMajor
+                  ? activeConfig?.isRoyal
+                    ? 'rgba(216, 188, 121, 0.52)'
+                    : 'rgba(233, 230, 223, 0.44)'
+                  : 'rgba(199, 195, 184, 0.22)'
               }
-              strokeWidth="1"
+              strokeWidth={isMajor ? '1.25' : '1'}
               strokeLinecap="round"
             />
           )
@@ -130,7 +134,7 @@ export function VerdictDial({ status, overallVerdict }: VerdictDialProps) {
         {SEGMENTS.map((segment) => {
           const config = VERDICT_CONFIG[segment.verdict]
           const isActive = !isUnrated && segment.verdict === overallVerdict
-          const baseOpacity = isUnrated ? 0.26 : isActive ? 1 : 0.34
+          const baseOpacity = isUnrated ? 0.42 : isActive ? 1 : 0.58
           const arcPath = describeArc(
             CX,
             CY,
@@ -141,11 +145,23 @@ export function VerdictDial({ status, overallVerdict }: VerdictDialProps) {
 
           return (
             <g key={segment.verdict}>
+              {/* Subtle backing accent under active segment only for crisp separation */}
+              {isActive ? (
+                <path
+                  d={arcPath}
+                  fill="none"
+                  stroke={config.isRoyal ? '#D8BC79' : config.dialStroke}
+                  strokeWidth={16}
+                  strokeLinecap="butt"
+                  opacity={config.isRoyal ? 0.16 : 0.14}
+                />
+              ) : null}
+
               <path
                 d={arcPath}
                 fill="none"
                 stroke={config.dialStroke}
-                strokeWidth={isActive ? 11 : 9}
+                strokeWidth={isActive ? 13 : 9.5}
                 strokeLinecap="butt"
                 opacity={baseOpacity}
                 className="transition-opacity duration-300"
@@ -153,20 +169,37 @@ export function VerdictDial({ status, overallVerdict }: VerdictDialProps) {
 
               {/* Antique imperial-gold edge trim on Absolute Cinema segment */}
               {config.dialRimStroke ? (
-                <path
-                  d={describeArc(
-                    CX,
-                    CY,
-                    RIM_RADIUS - 2,
-                    segment.startDeg,
-                    segment.endDeg,
-                  )}
-                  fill="none"
-                  stroke={config.dialRimStroke}
-                  strokeWidth={isActive ? 1.6 : 1.1}
-                  opacity={isUnrated ? 0.3 : isActive ? 0.95 : 0.45}
-                  className="transition-opacity duration-300"
-                />
+                <>
+                  <path
+                    d={describeArc(
+                      CX,
+                      CY,
+                      RIM_RADIUS - 1.5,
+                      segment.startDeg,
+                      segment.endDeg,
+                    )}
+                    fill="none"
+                    stroke={config.dialRimStroke}
+                    strokeWidth={isActive ? 1.9 : 1.25}
+                    opacity={isUnrated ? 0.45 : isActive ? 1 : 0.65}
+                    className="transition-opacity duration-300"
+                  />
+                  {isActive ? (
+                    <path
+                      d={describeArc(
+                        CX,
+                        CY,
+                        INNER_RIM_RADIUS,
+                        segment.startDeg,
+                        segment.endDeg,
+                      )}
+                      fill="none"
+                      stroke="#B58A3A"
+                      strokeWidth="0.9"
+                      opacity="0.72"
+                    />
+                  ) : null}
+                </>
               ) : null}
             </g>
           )
@@ -174,23 +207,23 @@ export function VerdictDial({ status, overallVerdict }: VerdictDialProps) {
 
         {/* Resting horizon baseline ticks */}
         <line
-          x1="34"
+          x1="32"
           y1={CY + 8}
-          x2="62"
+          x2="60"
           y2={CY + 8}
-          stroke="rgba(199, 195, 184, 0.12)"
+          stroke="rgba(199, 195, 184, 0.2)"
           strokeWidth="1"
         />
         <line
-          x1="198"
+          x1="200"
           y1={CY + 8}
-          x2="226"
+          x2="228"
           y2={CY + 8}
-          stroke="rgba(199, 195, 184, 0.12)"
+          stroke="rgba(199, 195, 184, 0.2)"
           strokeWidth="1"
         />
 
-        {/* Instrument pointer needle */}
+        {/* Crisp champagne-gold tapered instrument needle */}
         <g
           style={{
             transformOrigin: `${CX}px ${CY}px`,
@@ -198,51 +231,42 @@ export function VerdictDial({ status, overallVerdict }: VerdictDialProps) {
           }}
           className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         >
-          <line
-            x1={CX}
-            y1={CY}
-            x2={CX}
-            y2={CY - 66}
-            stroke={needleColor}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            opacity={isUnrated ? 0.35 : status === 'PROVISIONAL' ? 0.78 : 0.95}
+          <polygon
+            points={`${CX - 2.4},${CY + 8} ${CX - 1.5},${CY} ${CX},${CY - 71} ${CX + 1.5},${CY} ${CX + 2.4},${CY + 8}`}
+            fill={needleColor}
+            opacity={isUnrated ? 0.42 : status === 'PROVISIONAL' ? 0.88 : 1}
           />
           <circle
             cx={CX}
-            cy={CY - 66}
-            r="2"
-            fill={needleColor}
-            opacity={isUnrated ? 0.35 : 0.95}
+            cy={CY - 71}
+            r="1.7"
+            fill={isUnrated ? '#8F8A81' : '#F1DDAE'}
+            opacity={isUnrated ? 0.45 : 1}
           />
         </g>
 
-        {/* Center instrument pivot jewel */}
+        {/* Defined antique-instrument central pivot */}
         <circle
           cx={CX}
           cy={CY}
-          r="6.5"
+          r="8.5"
           fill="#12161F"
-          stroke={
-            activeConfig?.isRoyal
-              ? '#D8BC79'
-              : isUnrated
-                ? 'rgba(199, 195, 184, 0.25)'
-                : needleColor
-          }
-          strokeWidth="1.5"
+          stroke={isUnrated ? 'rgba(199, 195, 184, 0.35)' : '#D8BC79'}
+          strokeWidth="1.6"
         />
         <circle
           cx={CX}
           cy={CY}
-          r="2.2"
-          fill={
-            activeConfig?.isRoyal
-              ? '#F1DDAE'
-              : isUnrated
-                ? '#6F6A64'
-                : '#E9E6DF'
-          }
+          r="5.2"
+          fill="none"
+          stroke={isUnrated ? 'rgba(199, 195, 184, 0.2)' : 'rgba(181, 138, 58, 0.65)'}
+          strokeWidth="0.9"
+        />
+        <circle
+          cx={CX}
+          cy={CY}
+          r="2.6"
+          fill={isUnrated ? '#9B968E' : '#F1DDAE'}
         />
       </svg>
     </div>

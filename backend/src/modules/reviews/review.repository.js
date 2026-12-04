@@ -22,6 +22,25 @@ export const aggregateVerdictsByMovie = async (movieId) => {
     ]);
 };
 
+export const aggregateVerdictsByMovies = async (movieIds) => {
+    if (!Array.isArray(movieIds) || movieIds.length === 0) {
+        return [];
+    }
+
+    return Review.aggregate([
+        { $match: { movieId: { $in: movieIds } } },
+        {
+            $group: {
+                _id: {
+                    movieId: "$movieId",
+                    verdict: "$verdict",
+                },
+                count: { $sum: 1 },
+            },
+        },
+    ]);
+};
+
 export const findById = async(reviewId) => {
     return Review.findById(reviewId);
 };

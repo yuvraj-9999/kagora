@@ -8,6 +8,13 @@ export const findByTmdbId = async (tmdbId) => {
     return Movie.findOne({ tmdbId });
 };
 
+export const findByTmdbIds = async (tmdbIds) => {
+    return Movie.find(
+        { tmdbId: { $in: tmdbIds } },
+        { _id: 1, tmdbId: 1 }
+    ).lean();
+};
+
 export const create = async (movieData) => {
     return Movie.create(movieData);
 };

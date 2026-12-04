@@ -153,8 +153,10 @@ export function MovieReviewsSection({
     onOpenComposer()
   }
 
-  const reviewCountLabel =
-    reviews.length === 1 ? '1 community note' : `${reviews.length} community notes`
+  const contributionCountLabel =
+    reviews.length === 1
+      ? '1 contribution'
+      : `${reviews.length.toLocaleString()} contributions`
 
   return (
     <section
@@ -172,20 +174,24 @@ export function MovieReviewsSection({
           >
             Community Notes
           </h2>
-          <p className="mt-2 text-sm text-moonstone-muted">
-            Member perspectives from the Kagora archive &middot; {reviewCountLabel}
+          <p className="mt-2 text-sm text-moonstone-secondary">
+            Every film leaves a different impression. These are theirs.
+            <span className="text-moonstone-subtle">
+              {' '}
+              &middot; <span className="tabular-nums">{contributionCountLabel}</span>
+            </span>
           </p>
         </div>
 
-        {isReviewEligible ? (
+        {isReviewEligible && !existingUserReview ? (
           <Button
             type="button"
-            variant={existingUserReview ? 'secondary' : 'primary'}
+            variant="primary"
             size="md"
             onClick={handlePrimaryAction}
           >
             <HiOutlinePencilSquare className="h-4 w-4" aria-hidden="true" />
-            <span>{existingUserReview ? 'Edit your review' : 'Write a review'}</span>
+            <span>Write a review</span>
           </Button>
         ) : null}
       </div>

@@ -7,10 +7,13 @@ import {
 import { CinemaArtworkImage } from '@/features/movies/components/CinemaArtworkImage'
 import { MovieMetaLine } from '@/features/movies/components/MovieMetaLine'
 import type { MovieSummary } from '@/features/movies/types/movie.types'
+import { getOfficialVerdictConfig } from '@/features/reviews/constants/verdicts'
+import type { KagoraMeterSummary } from '@/features/reviews/types/review.types'
 import { cn } from '@/lib/cn'
 
 interface CatalogueMovieCardProps {
   movie: MovieSummary
+  kagoraMeter?: KagoraMeterSummary
   isFavorited: boolean
   isWatchlisted: boolean
   isFavoritePending: boolean
@@ -22,6 +25,7 @@ interface CatalogueMovieCardProps {
 
 export function CatalogueMovieCard({
   movie,
+  kagoraMeter,
   isFavorited,
   isWatchlisted,
   isFavoritePending,
@@ -30,13 +34,15 @@ export function CatalogueMovieCard({
   onToggleFavorite,
   onToggleWatchlist,
 }: CatalogueMovieCardProps) {
+  const officialVerdict = getOfficialVerdictConfig(kagoraMeter)
+
   return (
     <article className="flex flex-col">
       <button
         type="button"
         onClick={() => onOpenFilm(movie)}
         aria-label={`Inspect ${movie.title}`}
-        className="group block cursor-pointer text-left focus-visible:outline-none"
+        className="group flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-none"
       >
         <div className="relative aspect-[2/3] overflow-hidden rounded-[4px] border border-hairline bg-nocturne-surface transition-[border-color] duration-300 group-hover:border-hairline-verdant group-focus-visible:ring-2 group-focus-visible:ring-verdant-soft">
           <CinemaArtworkImage
@@ -68,10 +74,27 @@ export function CatalogueMovieCard({
             rating={movie.rating}
             className="mt-1"
           />
+
+          {officialVerdict ? (
+            <p
+              aria-label={`Kagora community verdict: ${officialVerdict.label}`}
+              title={`Kagora community verdict: ${officialVerdict.label}`}
+              className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium tracking-[0.04em] uppercase"
+            >
+              <span
+                aria-hidden="true"
+                style={officialVerdict.swatchStyle}
+                className="h-1.5 w-1.5 shrink-0 rounded-full border"
+              />
+              <span className={cn('truncate', officialVerdict.headlineTextClass)}>
+                {officialVerdict.label}
+              </span>
+            </p>
+          ) : null}
         </div>
       </button>
 
-      <div className="mt-2.5 flex items-center gap-2">
+      <div className="mt-auto flex items-center gap-2 pt-2.5">
         <button
           type="button"
           disabled={isFavoritePending}

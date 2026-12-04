@@ -3,11 +3,14 @@ import type { ApiResponse } from '@/features/movies/types/movie.types'
 import { EMPTY_KAGORA_METER } from '@/features/reviews/constants/verdicts'
 import { DEFAULT_INELIGIBLE_ELIGIBILITY } from '@/features/reviews/utils/reviewEligibility'
 import type {
+  KagoraMeterSummary,
   MovieReview,
   MovieReviewsPayload,
   ReviewEligibility,
   ReviewPayload,
 } from '@/features/reviews/types/review.types'
+
+export type BatchMovieVerdictsMap = Record<string, KagoraMeterSummary>
 
 function normalizeEligibility(raw: unknown): ReviewEligibility {
   if (!raw || typeof raw !== 'object') {
@@ -53,6 +56,29 @@ export async function fetchMovieReviews(
     kagoraMeter: payload?.kagoraMeter ?? EMPTY_KAGORA_METER,
     eligibility: normalizeEligibility(payload?.eligibility),
   }
+}
+
+export async function fetchBatchMovieVerdicts(
+  tmdbIds: number[],
+): Promise<BatchMovieVerdictsMap> {
+  const uniqueIds = Array.from(
+    new Set(tmdbIds.filter((id) => Number.isInteger(id) && id > 0)),
+  )
+  if (uniqueIds.length === 0) {
+    return {}
+  }
+
+  const response = await apiClient.get<ApiResponse<BatchMovieVerdictsMap>>(
+    '/reviews/movies/verdicts',
+    {
+      params: { tmdbIds: uniqueIds.join(',') },
+      requiresAuth: false,
+    },
+  )
+
+  return response.data.data && typeof response.data.data === 'object'
+    ? response.data.data
+    : {}
 }
 
 export async function createMovieReview(

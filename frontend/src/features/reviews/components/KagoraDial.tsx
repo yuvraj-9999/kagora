@@ -26,7 +26,7 @@ export function KagoraDial({
       >
         <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="flex flex-col items-center space-y-3 lg:col-span-5">
-            <div className="h-[136px] w-[240px] animate-pulse rounded-[4px] bg-nocturne-elevated/60" />
+            <div className="h-[154px] w-[272px] animate-pulse rounded-[4px] bg-nocturne-elevated/60 sm:w-[292px]" />
             <div className="h-3 w-24 animate-pulse bg-nocturne-elevated" />
             <div className="h-8 w-44 animate-pulse bg-nocturne-elevated" />
           </div>
@@ -77,7 +77,7 @@ export function KagoraDial({
         <div className="flex flex-col items-center text-center lg:col-span-5">
           <VerdictDial status={status} overallVerdict={overallVerdict} />
 
-          <div className="mt-2 flex flex-col items-center">
+          <div className="mt-1.5 flex flex-col items-center">
             <p
               className={cn(
                 'text-[10px] font-medium tracking-[0.2em] uppercase',

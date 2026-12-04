@@ -86,7 +86,7 @@ export const VERDICT_CONFIG: Record<ReviewVerdict, VerdictVisualConfig> = {
     value: 'ABSOLUTE_CINEMA',
     label: 'Absolute Cinema',
     hex: '#30143D',
-    dialStroke: '#4D2361',
+    dialStroke: '#5B2B73',
     dialRimStroke: '#D8BC79',
     barBackground: 'linear-gradient(90deg, #4D2361 0%, #30143D 75%, #B58A3A 100%)',
     barBorderColor: 'rgba(216, 188, 121, 0.55)',
@@ -125,4 +125,13 @@ export function getVerdictConfig(
     return VERDICT_CONFIG[verdict as ReviewVerdict]
   }
   return null
+}
+
+export function getOfficialVerdictConfig(
+  kagoraMeter: KagoraMeterSummary | null | undefined,
+): VerdictVisualConfig | null {
+  if (!kagoraMeter || kagoraMeter.status !== 'OFFICIAL') {
+    return null
+  }
+  return getVerdictConfig(kagoraMeter.overallVerdict)
 }

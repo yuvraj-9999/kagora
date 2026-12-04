@@ -17,3 +17,26 @@ export const reviewIdSchema = z.object({
         "Invalid review ID"
     ),
 });
+
+export const batchMovieVerdictsSchema = z.object({
+    tmdbIds: z
+        .string()
+        .trim()
+        .regex(
+            /^\d+(?:\s*,\s*\d+)*$/,
+            "tmdbIds must be a comma-separated list of positive integers"
+        )
+        .transform((raw) => {
+            const unique = new Set();
+            for (const part of raw.split(",")) {
+                const parsed = Number.parseInt(part.trim(), 10);
+                if (Number.isInteger(parsed) && parsed > 0) {
+                    unique.add(parsed);
+                }
+            }
+            return Array.from(unique);
+        })
+        .refine((ids) => ids.length >= 1 && ids.length <= 50, {
+            message: "Provide between 1 and 50 valid movie IDs.",
+        }),
+});

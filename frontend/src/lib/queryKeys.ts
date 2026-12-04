@@ -27,6 +27,13 @@ export const queryKeys = {
   },
   reviews: {
     byMovie: (tmdbId: number | string) => ['reviews', 'movie', String(tmdbId)] as const,
+    batchBase: ['reviews', 'batch'] as const,
+    batch: (tmdbIds: number[]) =>
+      [
+        'reviews',
+        'batch',
+        [...new Set(tmdbIds)].sort((a, b) => a - b).join(','),
+      ] as const,
   },
   companion: {
     conversations: ['companion', 'conversations'] as const,

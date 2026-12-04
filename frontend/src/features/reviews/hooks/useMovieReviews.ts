@@ -1,7 +1,9 @@
+import { useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createMovieReview,
   deleteMovieReview,
+  fetchBatchMovieVerdicts,
   fetchMovieReviews,
   updateMovieReview,
 } from '@/features/reviews/api/reviews.api'
@@ -18,13 +20,36 @@ export function useMovieReviews(tmdbId: number | undefined) {
   })
 }
 
+export function useBatchMovieVerdicts(tmdbIds: number[]) {
+  const normalizedIds = useMemo(
+    () =>
+      Array.from(
+        new Set(tmdbIds.filter((id) => Number.isInteger(id) && id > 0)),
+      ).sort((a, b) => a - b),
+    [tmdbIds],
+  )
+
+  return useQuery({
+    queryKey: queryKeys.reviews.batch(normalizedIds),
+    queryFn: () => fetchBatchMovieVerdicts(normalizedIds),
+    enabled: normalizedIds.length > 0,
+    staleTime: 2 * 60 * 1000,
+    retry: false,
+  })
+}
+
 export function useReviewMutations(tmdbId: number) {
   const queryClient = useQueryClient()
 
   const invalidateReviews = () =>
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.reviews.byMovie(tmdbId),
-    })
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.reviews.byMovie(tmdbId),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.reviews.batchBase,
+      }),
+    ])
 
   const createReview = useMutation({
     mutationFn: (payload: ReviewPayload) => createMovieReview(tmdbId, payload),
