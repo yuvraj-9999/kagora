@@ -45,8 +45,8 @@ export function CollectionsPage() {
 
   return (
     <div className="nocturne-atmosphere min-h-[75vh]">
-      <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
-        <header className="mb-10 max-w-2xl sm:mb-12">
+      <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
+        <header className="mb-10 max-w-2xl sm:mb-14">
           <p className="text-[11px] font-medium tracking-[0.16em] text-verdant-soft uppercase">
             {currentUser?.name
               ? `Private Archive · ${currentUser.name}`
@@ -60,7 +60,7 @@ export function CollectionsPage() {
           </p>
 
           {!isBothError ? (
-            <p className="mt-5 text-[11px] font-medium tracking-[0.14em] text-moonstone-muted uppercase tabular-nums">
+            <p className="mt-4 text-[11px] font-medium tracking-[0.14em] text-moonstone-muted uppercase tabular-nums">
               {isInitialLoading
                 ? 'Your Archive · Loading'
                 : `Your Archive · ${distinctArchiveCount.toLocaleString()} ${
@@ -82,12 +82,11 @@ export function CollectionsPage() {
             }}
           />
         ) : (
-          <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:gap-10">
+          <div className="grid grid-cols-1 gap-14 md:grid-cols-2 md:gap-12 lg:gap-16">
             <CollectionAlbumCard
               collection="favorites"
               to="/collections/favorites"
               indexLabel="I."
-              eyebrow="Favourites"
               title="Favourites"
               descriptor="Your most loved films"
               movies={favoritesList}
@@ -102,7 +101,6 @@ export function CollectionsPage() {
               collection="watchlist"
               to="/collections/watchlist"
               indexLabel="II."
-              eyebrow="Watchlist"
               title="Watchlist"
               descriptor="Stories waiting to be discovered"
               movies={watchlistItems}
