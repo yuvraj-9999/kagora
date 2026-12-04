@@ -2,20 +2,25 @@ import { useState, type RefObject } from 'react'
 import {
   HiOutlinePencil,
   HiOutlinePencilSquare,
-  HiOutlineStar,
   HiOutlineTrash,
 } from 'react-icons/hi2'
 import { Button } from '@/components/ui/Button'
 import { SectionRule } from '@/components/ui/SectionRule'
 import { StateFeedback } from '@/components/ui/StateFeedback'
 import { useAuthStore } from '@/features/auth/store/auth.store'
+import { KagoraDial } from '@/features/reviews/components/KagoraDial'
 import { ReviewComposer } from '@/features/reviews/components/ReviewComposer'
+import { VerdictBadge } from '@/features/reviews/components/VerdictBadge'
 import { useReviewMutations } from '@/features/reviews/hooks/useMovieReviews'
-import type { MovieReview } from '@/features/reviews/types/review.types'
+import type {
+  KagoraMeterSummary,
+  MovieReview,
+} from '@/features/reviews/types/review.types'
 
 interface MovieReviewsSectionProps {
   tmdbId: number
   reviews: MovieReview[]
+  kagoraMeter: KagoraMeterSummary
   isLoading: boolean
   isError: boolean
   composerOpen: boolean
@@ -92,6 +97,7 @@ function AuthorAvatar({ name, avatar }: { name: string; avatar: string | null })
 export function MovieReviewsSection({
   tmdbId,
   reviews,
+  kagoraMeter,
   isLoading,
   isError,
   composerOpen,
@@ -165,6 +171,14 @@ export function MovieReviewsSection({
         </Button>
       </div>
 
+      {!isError ? (
+        <KagoraDial
+          kagoraMeter={kagoraMeter}
+          isLoading={isLoading}
+          className="mt-7"
+        />
+      ) : null}
+
       {isAuthenticated && composerOpen && !existingUserReview ? (
         <div className="mt-7">
           <ReviewComposer
@@ -204,7 +218,7 @@ export function MovieReviewsSection({
             title="No community notes yet"
             description={
               isAuthenticated
-                ? 'Be the first member to record a rating and perspective on this film.'
+                ? 'Be the first member to record a verdict and perspective on this film.'
                 : 'Sign in to be the first member to leave a review on this film.'
             }
             action={
@@ -233,7 +247,7 @@ export function MovieReviewsSection({
                   <ReviewComposer
                     key={item._id}
                     mode="edit"
-                    initialRating={item.rating}
+                    initialVerdict={item.verdict}
                     initialReview={item.review}
                     isSubmitting={updateReview.isPending}
                     autoFocus={autoFocusComposer || editingReviewId === item._id}
@@ -280,13 +294,7 @@ export function MovieReviewsSection({
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <span
-                        aria-label={`Rated ${item.rating} out of 10`}
-                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-hairline-ember bg-nocturne/75 px-2.5 py-1 text-xs font-medium text-moonstone tabular-nums"
-                      >
-                        <HiOutlineStar className="h-3.5 w-3.5 text-copper" aria-hidden="true" />
-                        <span>{item.rating} / 10</span>
-                      </span>
+                      <VerdictBadge verdict={item.verdict} />
 
                       {isOwner && !isConfirmingDelete ? (
                         <div className="flex items-center gap-1.5">

@@ -1,3 +1,26 @@
+export const REVIEW_VERDICTS = [
+  'BRO_NEVER_AGAIN',
+  'LOWKEY_GOOD',
+  'CERTIFIED_BANGER',
+  'ABSOLUTE_CINEMA',
+] as const
+
+export type ReviewVerdict = (typeof REVIEW_VERDICTS)[number]
+
+export type KagoraMeterStatus = 'UNRATED' | 'PROVISIONAL' | 'OFFICIAL'
+
+export interface VerdictDistributionEntry {
+  count: number
+  percentage: number
+}
+
+export interface KagoraMeterSummary {
+  status: KagoraMeterStatus
+  overallVerdict: ReviewVerdict | null
+  totalReviews: number
+  distribution: Record<ReviewVerdict, VerdictDistributionEntry>
+}
+
 export interface ReviewAuthor {
   _id: string
   name: string
@@ -8,13 +31,18 @@ export interface MovieReview {
   _id: string
   userId: ReviewAuthor | string | null
   movieId: string
-  rating: number
+  verdict: ReviewVerdict
   review: string
   createdAt: string
   updatedAt: string
 }
 
+export interface MovieReviewsPayload {
+  reviews: MovieReview[]
+  kagoraMeter: KagoraMeterSummary
+}
+
 export interface ReviewPayload {
-  rating: number
+  verdict: ReviewVerdict
   review: string
 }

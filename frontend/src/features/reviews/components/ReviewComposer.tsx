@@ -1,14 +1,17 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { HiOutlineStar } from 'react-icons/hi2'
 import { Button } from '@/components/ui/Button'
 import { AuthAlertBanner } from '@/features/auth/components/AuthFields'
 import { parseAuthApiError } from '@/features/auth/utils/validation'
-import type { ReviewPayload } from '@/features/reviews/types/review.types'
+import { VerdictSelector } from '@/features/reviews/components/VerdictSelector'
+import type {
+  ReviewPayload,
+  ReviewVerdict,
+} from '@/features/reviews/types/review.types'
 import { cn } from '@/lib/cn'
 
 interface ReviewComposerProps {
   mode: 'create' | 'edit'
-  initialRating?: number
+  initialVerdict?: ReviewVerdict | null
   initialReview?: string
   isSubmitting: boolean
   autoFocus?: boolean
@@ -16,20 +19,18 @@ interface ReviewComposerProps {
   onCancel?: () => void
 }
 
-const RATING_SCALE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
-
 export function ReviewComposer({
   mode,
-  initialRating = 8,
+  initialVerdict = null,
   initialReview = '',
   isSubmitting,
   autoFocus = false,
   onSubmit,
   onCancel,
 }: ReviewComposerProps) {
-  const [rating, setRating] = useState<number>(initialRating)
+  const [verdict, setVerdict] = useState<ReviewVerdict | null>(initialVerdict)
   const [reviewText, setReviewText] = useState<string>(initialReview)
-  const [ratingError, setRatingError] = useState<string | null>(null)
+  const [verdictError, setVerdictError] = useState<string | null>(null)
   const [textError, setTextError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -52,11 +53,11 @@ export function ReviewComposer({
     const trimmed = reviewText.trim()
     let hasValidationError = false
 
-    if (!Number.isFinite(rating) || rating < 1 || rating > 10) {
-      setRatingError('Select a rating from 1 to 10.')
+    if (!verdict) {
+      setVerdictError('Please select a verdict before publishing.')
       hasValidationError = true
     } else {
-      setRatingError(null)
+      setVerdictError(null)
     }
 
     if (trimmed.length < 1) {
@@ -66,20 +67,20 @@ export function ReviewComposer({
       setTextError(null)
     }
 
-    if (hasValidationError) return
+    if (hasValidationError || !verdict) return
 
     setFormError(null)
 
     try {
-      await onSubmit({ rating, review: trimmed })
+      await onSubmit({ verdict, review: trimmed })
     } catch (error) {
       const parsed = parseAuthApiError(
         error,
         'Unable to save your review right now. Please try again.',
       )
 
-      if (parsed.fieldErrors.rating || parsed.fieldErrors.review) {
-        setRatingError(parsed.fieldErrors.rating ?? null)
+      if (parsed.fieldErrors.verdict || parsed.fieldErrors.review) {
+        setVerdictError(parsed.fieldErrors.verdict ?? null)
         setTextError(parsed.fieldErrors.review ?? null)
       } else {
         setFormError(parsed.message)
@@ -97,7 +98,7 @@ export function ReviewComposer({
         {mode === 'edit' ? 'Edit your review' : 'Write a review'}
       </h3>
       <p className="mt-1 text-xs text-moonstone-muted">
-        Rate the film from 1 to 10 and record your notes for the archive.
+        Choose your verdict and record your notes for the archive.
       </p>
 
       {formError ? (
@@ -107,50 +108,25 @@ export function ReviewComposer({
       ) : null}
 
       <div className="mt-5">
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-xs font-medium tracking-[0.06em] text-moonstone-secondary uppercase">
-            Rating
-          </span>
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-moonstone tabular-nums">
-            <HiOutlineStar className="h-3.5 w-3.5 text-copper" aria-hidden="true" />
-            <span>{rating} / 10</span>
-          </span>
+        <span className="block text-xs font-medium tracking-[0.06em] text-moonstone-secondary uppercase">
+          Verdict
+        </span>
+
+        <div className="mt-2.5">
+          <VerdictSelector
+            value={verdict}
+            disabled={isSubmitting}
+            onChange={(nextVerdict) => {
+              setVerdict(nextVerdict)
+              if (verdictError) setVerdictError(null)
+              if (formError) setFormError(null)
+            }}
+          />
         </div>
 
-        <div
-          role="radiogroup"
-          aria-label="Rating out of 10"
-          className="mt-2.5 grid grid-cols-5 gap-1.5 sm:grid-cols-10"
-        >
-          {RATING_SCALE.map((value) => {
-            const selected = rating === value
-            return (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                disabled={isSubmitting}
-                onClick={() => {
-                  setRating(value)
-                  if (ratingError) setRatingError(null)
-                }}
-                className={cn(
-                  'min-h-[38px] cursor-pointer rounded-[4px] border text-xs font-medium tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-55',
-                  selected
-                    ? 'border-verdant-muted bg-verdant text-moonstone'
-                    : 'border-hairline-strong bg-nocturne text-moonstone-muted hover:border-verdant-soft/45 hover:text-moonstone',
-                )}
-              >
-                {value}
-              </button>
-            )
-          })}
-        </div>
-
-        {ratingError ? (
+        {verdictError ? (
           <p role="alert" className="mt-1.5 text-xs text-copper">
-            {ratingError}
+            {verdictError}
           </p>
         ) : null}
       </div>

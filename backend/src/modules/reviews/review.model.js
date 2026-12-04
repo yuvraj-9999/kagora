@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { REVIEW_VERDICTS } from "./review.verdicts.js";
 
 const reviewSchema = new mongoose.Schema(
     {
@@ -14,9 +15,15 @@ const reviewSchema = new mongoose.Schema(
             required: true,
         },
 
-        rating: {
-            type: Number,
+        verdict: {
+            type: String,
+            enum: REVIEW_VERDICTS,
             required: true,
+        },
+
+        // Preserved optionally for historical documents migrated from 1–10 ratings.
+        legacyRating: {
+            type: Number,
             min: 1,
             max: 10,
         },
@@ -35,6 +42,10 @@ const reviewSchema = new mongoose.Schema(
 reviewSchema.index(
     { userId: 1, movieId: 1 },
     { unique: true }
+);
+
+reviewSchema.index(
+    { movieId: 1, createdAt: -1 }
 );
 
 export const Review = mongoose.model("Review", reviewSchema);

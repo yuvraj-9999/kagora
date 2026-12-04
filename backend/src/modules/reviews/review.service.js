@@ -2,8 +2,9 @@ import AppError from "../../shared/errors/AppError.js";
 import * as reviewRepository from "./review.repository.js";
 import * as movieRepository from "../movies/movie.repository.js";
 import { getMovieDetails } from "../movies/movie.service.js";
+import { computeKagoraMeter } from "./review.verdicts.js";
 
-export const createReview = async ( userId, tmdbId, { rating, review } ) => {
+export const createReview = async ( userId, tmdbId, { verdict, review } ) => {
     let movie = await movieRepository.findByTmdbId(tmdbId);
 
     if(!movie) {
@@ -20,7 +21,7 @@ export const createReview = async ( userId, tmdbId, { rating, review } ) => {
     return reviewRepository.create({
         userId,
         movieId: movie._id,
-        rating,
+        verdict,
         review,
     });
 };
@@ -35,6 +36,27 @@ export const getMovieReviews = async (tmdbId) => {
     return reviewRepository.findByMovie(movie._id);
 };
 
+export const getMovieReviewsSummary = async (tmdbId) => {
+    const movie = await movieRepository.findByTmdbId(tmdbId);
+
+    if (!movie) {
+        return {
+            reviews: [],
+            kagoraMeter: computeKagoraMeter([]),
+        };
+    }
+
+    const [reviews, aggregatedVerdicts] = await Promise.all([
+        reviewRepository.findByMovie(movie._id),
+        reviewRepository.aggregateVerdictsByMovie(movie._id),
+    ]);
+
+    return {
+        reviews,
+        kagoraMeter: computeKagoraMeter(aggregatedVerdicts),
+    };
+};
+
 export const getReviewsByUser = async (userId) => {
     const reviews = await reviewRepository.findByUser(userId);
 
@@ -42,7 +64,7 @@ export const getReviewsByUser = async (userId) => {
 };
 
 
-export const updateReview = async (userId, reviewId, {rating, review}) => {
+export const updateReview = async (userId, reviewId, { verdict, review }) => {
     const existingReview = await reviewRepository.findById(reviewId);
 
     if(!existingReview){
@@ -54,7 +76,8 @@ export const updateReview = async (userId, reviewId, {rating, review}) => {
     }
 
     return reviewRepository.update(reviewId, {
-        rating, review,
+        verdict,
+        review,
     });
 };
 

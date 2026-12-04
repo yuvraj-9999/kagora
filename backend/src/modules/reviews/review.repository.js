@@ -15,6 +15,13 @@ export const findByMovie = async (movieId) => {
     return Review.find({movieId}).populate("userId", "name avatar").sort({ createdAt: -1 });
 };
 
+export const aggregateVerdictsByMovie = async (movieId) => {
+    return Review.aggregate([
+        { $match: { movieId } },
+        { $group: { _id: "$verdict", count: { $sum: 1 } } },
+    ]);
+};
+
 export const findById = async(reviewId) => {
     return Review.findById(reviewId);
 };

@@ -19,6 +19,7 @@ import { MovieDetailsHero } from '@/features/movies/components/details/MovieDeta
 import { MovieOverviewSection } from '@/features/movies/components/details/MovieOverviewSection'
 import { MovieRecommendationsSection } from '@/features/movies/components/details/MovieRecommendationsSection'
 import { useMovieDetails } from '@/features/movies/hooks/useMovies'
+import { EMPTY_KAGORA_METER } from '@/features/reviews/constants/verdicts'
 import { MovieReviewsSection } from '@/features/reviews/components/MovieReviewsSection'
 import { useMovieReviews } from '@/features/reviews/hooks/useMovieReviews'
 import { notify } from '@/lib/notifications'
@@ -266,7 +267,8 @@ function MovieDetailsContent({ movieId }: { movieId: number }) {
   }
 
   const movie = movieQuery.data
-  const reviews = reviewsQuery.data ?? []
+  const reviews = reviewsQuery.data?.reviews ?? []
+  const kagoraMeter = reviewsQuery.data?.kagoraMeter ?? EMPTY_KAGORA_METER
   const hasUserReview = isAuthenticated
     ? reviews.some((item) => {
         const authorId = typeof item.userId === 'string' ? item.userId : item.userId?._id
@@ -344,6 +346,7 @@ function MovieDetailsContent({ movieId }: { movieId: number }) {
       <MovieReviewsSection
         tmdbId={movie.tmdbId}
         reviews={reviews}
+        kagoraMeter={kagoraMeter}
         isLoading={reviewsQuery.isLoading}
         isError={reviewsQuery.isError}
         composerOpen={composerOpen}

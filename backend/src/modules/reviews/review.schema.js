@@ -1,7 +1,10 @@
 import { z } from "zod";
+import { REVIEW_VERDICTS } from "./review.verdicts.js";
 
 export const reviewBodySchema = z.object({
-    rating: z.coerce.number().min(1).max(10),
+    verdict: z.enum(REVIEW_VERDICTS, {
+        error: "Please select a valid verdict.",
+    }),
 
     review: z.string()
         .trim()

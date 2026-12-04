@@ -1,15 +1,34 @@
 import { apiClient } from '@/lib/axios'
 import type { ApiResponse } from '@/features/movies/types/movie.types'
-import type { MovieReview, ReviewPayload } from '@/features/reviews/types/review.types'
+import { EMPTY_KAGORA_METER } from '@/features/reviews/constants/verdicts'
+import type {
+  MovieReview,
+  MovieReviewsPayload,
+  ReviewPayload,
+} from '@/features/reviews/types/review.types'
 
-export async function fetchMovieReviews(tmdbId: number): Promise<MovieReview[]> {
-  const response = await apiClient.get<ApiResponse<MovieReview[]>>(
+export async function fetchMovieReviews(
+  tmdbId: number,
+): Promise<MovieReviewsPayload> {
+  const response = await apiClient.get<ApiResponse<MovieReviewsPayload>>(
     `/reviews/movie/${tmdbId}`,
     {
       requiresAuth: false,
     },
   )
-  return Array.isArray(response.data.data) ? response.data.data : []
+
+  const payload = response.data.data
+  if (Array.isArray(payload)) {
+    return {
+      reviews: payload,
+      kagoraMeter: EMPTY_KAGORA_METER,
+    }
+  }
+
+  return {
+    reviews: Array.isArray(payload?.reviews) ? payload.reviews : [],
+    kagoraMeter: payload?.kagoraMeter ?? EMPTY_KAGORA_METER,
+  }
 }
 
 export async function createMovieReview(
