@@ -1,249 +1,373 @@
-# Kagora
+# Kagora | Where Shadows Meet
 
-> **Kagora** is an AI-powered movie discovery and exploration platform. It combines rich cinematic metadata from TMDb with personalized user experiences and an intelligent conversational AI agent powered by LangChain and OpenRouter.
+**Kagora** is a cinematic movie discovery and personal cinema-library platform. It combines TMDB movie and cast information, personal collections, community reviews through the **Kagora Dial**, and **Sensei**, an AI-powered guide to cinema with real-time streaming responses.
 
----
+Built around a dark, editorial aesthetic, Kagora brings together film discovery, personal watch history, and community opinions in one place.
 
-## Features Implemented So Far
+## Features
 
-### 1. Authentication & User Management
-- **JWT-Based Authentication**: Secure access and refresh token lifecycle.
-- **Password Hashing**: Secure password hashing using `bcrypt`.
-- **User Profile**: Protected `/me` endpoint to retrieve user profile details.
-- **Session Management**: Token refresh and secure logout endpoints.
-- **Email Verification**: Email verification flow with expiring verification tokens.
-- **Password Reset**: Secure password reset flow using expiring, single-use tokens delivered by email.
+### Movie Discovery
+- Featured movie spotlight, trending films, popular movies, and paginated search.
+- Detailed movie pages with cast, crew, release dates, runtime, and recommendations.
+- Actor and director search, biographies, and filmographies.
 
-### 2. Movie Discovery & Details (TMDb Integration)
-- **Search**: Search movies by title with pagination support.
-- **Trending & Popular**: Fetch trending movies of the day and popular releases.
-- **Comprehensive Movie Details**: Detailed movie metadata, including cast, crew, runtime, genres, budget, revenue, and ratings.
-- **Recommendations**: TMDb-backed recommendations for similar movies.
-- **Local Persistence & Caching**: Automatic synchronization and storage of movie records in MongoDB.
+### Personal Collections
+- Save movies to **Favourites** and **Watchlist**.
+- Browse collections through dedicated views and layered poster decks.
+- Manage paginated collection lists.
 
-### 3. People & Filmography
-- **Search People**: Search actors, directors, and crew members.
-- **Person Details**: Biographies, birth details, and career information.
-- **Credits & Filmography**: Combined cast and crew credits for any person.
-- **Local Caching**: Person metadata persistence in MongoDB.
+### Community Reviews: Kagora Dial
 
-### 4. Favorites
-- **Toggle Favorites**: Add or remove movies from a user's personal favorites.
-- **Favorites List**: Paginated view of a user's favorited movies with populated details.
-- **Favorite Status**: Endpoint to check whether a movie is favorited.
+A categorical review system built around four community verdicts:
 
-### 5. Watchlists
-- **Toggle Watchlist**: Save movies to watch later or remove them from the watchlist.
-- **Watchlist Retrieval**: Paginated list of watchlisted movies.
-- **Watchlist Status Check**: Endpoint to verify whether a movie is in a user's watchlist.
+| Verdict | Meaning |
+|---|---|
+| **Bro, Never Again** | A film the community would not recommend |
+| **Lowkey Good** | A film worth considering |
+| **Certified Banger** | A film the community strongly recommends |
+| **Absolute Cinema** | The highest community verdict |
 
-### 6. Reviews & Ratings
-- **Movie Reviews**: Post reviews with ratings on a 1–10 scale and comments.
-- **Movie Review Feed**: View community reviews for a given movie.
-- **Manage Reviews**: Update and delete existing reviews with user ownership verification.
+The Kagora Dial aggregates community verdicts into weighted distribution percentages.
 
-### 7. AI Agent & Conversational Assistant
-- **LangChain & OpenRouter Integration**: Conversational AI assistant for natural-language movie discovery and exploration.
-- **Tool-Based AI Architecture**: The agent interacts with Kagora's movie, people, favorites, watchlist, and review data through specialized tools.
-- **Context-Aware Tool Calling**: Specialized AI tools for movie discovery, filmography exploration, and user-specific data retrieval:
-  - `searchMoviesAITool`
-  - `getMovieDetailsAITool`
-  - `getTrendingMoviesAITool`
-  - `getPopularMoviesAITool`
-  - `getMovieRecommendationsAITool`
-  - `searchPeopleAITool`
-  - `getPersonDetailsAITool`
-  - `getPersonCreditsAITool`
-  - `getFavoritesAITool`
-  - `getFavoriteStatusAITool`
-  - `getWatchlistAITool`
-  - `getWatchlistStatusAITool`
-  - `getMovieReviewsAITool`
-  - `getMyReviewsAITool`
-- **Authenticated AI Context**: User-specific AI tools resolve data using the authenticated user's identity rather than relying on user-provided identifiers.
-- **Persistent Conversations**: Conversations are stored in MongoDB, allowing users to maintain multiple independent chat sessions.
-- **Conversation Management**: Supports retrieving, listing, and deleting user conversations, with new conversations created through the AI request flow.
-- **Token-Aware Context Management**: Conversation history is analyzed using token counting to determine when context compaction is needed.
-- **Turn-Aware Context Selection**: Recent conversational turns are preserved when context becomes large, with handling for consecutive user messages and incomplete or orphaned messages.
-- **Conversation Summarization**: Older conversation history is compressed into a persistent summary while recent messages remain available verbatim.
-- **Asynchronous Summarization**: BullMQ and Redis process conversation summarization in a background job, allowing the main AI response to return without waiting for summarization to finish.
-- **Persistent Summary Boundaries**: MongoDB stores the generated summary and the message ID up to which the conversation has been summarized, supporting incremental summarization.
-- **Dual-Model AI Architecture**:
-  - **Main Agent**: NVIDIA Nemotron 3 Ultra 550B A55B (`nvidia/nemotron-3-ultra-550b-a55b:free`) for tool usage, reasoning, and conversational interaction.
-  - **Summarizer**: NVIDIA Nemotron 3 Ultra 550B A55B (`nvidia/nemotron-3-ultra-550b-a55b:free`) for compressing older conversation history.
-- **Free AI Inference**: AI inference uses free OpenRouter model endpoints without paid model usage.
+- **UNRATED:** No reviews.
+- **PROVISIONAL:** 1 to 4 reviews.
+- **OFFICIAL:** 5 or more reviews.
 
----
+TMDB audience ratings remain separate from Kagora's community verdicts. Review submissions are also checked against qualifying public release dates.
 
-## Tech Stack
+### Sensei: Your Personal Guide to Cinema
+- Conversational AI experience with real-time Server-Sent Events (SSE) streaming.
+- Persistent multi-turn conversation history.
+- 14 tool-calling capabilities for movie discovery, TMDB information, and authenticated user data.
+- Token-budgeted conversation context and background summarization using BullMQ.
+- Per-user rate limits:
+  - 5 requests per minute
+  - 20 requests per 10 minutes
+  - 60 requests per hour
+- Rate-limit handling in the chat interface.
 
-- **Runtime & Framework**: Node.js, Express.js (ES Modules)
-- **Database & ODM**: MongoDB, Mongoose
-- **External Data**: TMDb (The Movie Database) API via Axios
-- **AI & LLM Orchestration**: LangChain (`@langchain/core`, `@langchain/openrouter`), OpenRouter API
-- **AI Models**: NVIDIA Nemotron 3 Ultra 550B A55B (main agent), NVIDIA Nemotron 3 Ultra 550B A55B (conversation summarization)
-- **Validation**: Zod (request body, query parameters, route params)
-- **Security & Utilities**: JSON Web Tokens (`jsonwebtoken`), `bcrypt`, `dotenv`
+### Authentication
+- User registration and email verification.
+- Login with short-lived access tokens and rotating refresh tokens.
+- HTTP-only refresh cookies.
+- Forgot-password and password-reset flows.
+- Refresh-session revocation on logout and password reset.
 
----
+## Technology Stack
 
-## Project Structure
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, TypeScript, Vite |
+| Styling | Tailwind CSS v4, Motion |
+| Routing and State | React Router, TanStack Query, Zustand |
+| HTTP Client | Axios |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB, Mongoose |
+| Caching | Upstash Redis |
+| Background Jobs | BullMQ, ioredis |
+| AI | LangChain, OpenRouter |
+| Movie Data | TMDB API v3 |
+| Email | Resend |
+| Validation | Zod |
+| Authentication | JWT, bcrypt |
+| Testing | Node.js test runner |
 
+### Hosting Stack
+
+The intended production stack is:
+
+- **Frontend:** Vercel
+- **Backend:** Render
+- **Database:** MongoDB Atlas
+- **Redis:** Upstash
+
+Production deployment is currently pending.
+
+## Architecture
+
+Kagora follows a decoupled client-server architecture. External API credentials, authentication, database operations, and AI orchestration are handled by the backend.
+
+```mermaid
+flowchart TD
+    Browser["React + Vite Frontend"]
+    API["Express 5 Backend"]
+    Auth["Authentication, Validation and Rate Limiting"]
+    Mongo["MongoDB Atlas"]
+    Redis["Upstash Redis REST"]
+    Queue["BullMQ and ioredis"]
+    TMDB["TMDB API"]
+    Images["TMDB Image CDN"]
+    AI["OpenRouter and LangChain"]
+    Email["Resend"]
+
+    Browser -->|"REST and SSE"| API
+    Browser -->|"Movie Images"| Images
+    API --> Auth
+    Auth --> Mongo
+    Auth --> Redis
+    Auth --> TMDB
+    Auth --> AI
+    Auth --> Email
+    API --> Queue
+    Queue --> AI
+    Queue --> Mongo
 ```
 
+### Key Design Decisions
+
+- **Backend-managed integrations:** TMDB, OpenRouter, Resend, and database credentials remain server-side.
+- **Caching with fallback:** TMDB responses are cached using Upstash Redis. If the cache is unavailable, requests can fall back to TMDB.
+- **Persistent conversations:** Sensei conversations and messages are stored in MongoDB.
+- **Background summarization:** BullMQ processes older conversation context asynchronously.
+- **Streaming responses:** Sensei uses SSE to deliver responses incrementally and supports stopping generation when the client disconnects.
+
+## Repository Structure
+
+```text
 kagora/
 ├── backend/
 │   ├── src/
 │   │   ├── ai/
-│   │   │   ├── agents/             # AI agent and main model definitions
-│   │   │   ├── context/            # Context management and summarization
-│   │   │   │   ├── context.config.js
-│   │   │   │   ├── context.manager.js
-│   │   │   │   ├── summarizer.js
-│   │   │   │   └── summarizer.model.js
-│   │   │   ├── jobs/               # BullMQ background jobs
-│   │   │   │   ├── summarization.queue.js
-│   │   │   │   └── summarization.worker.js
-│   │   │   ├── tools/              # Modular AI tools for movies, people, lists, etc.
-│   │   │   └── ai.service.js       # AI request orchestration
-│   │   ├── api/                    # API router versioning (v1)
-│   │   ├── config/                 # Environment variables configuration
-│   │   ├── integrations/
-│   │   │   ├── email/              # Resend email integration
-│   │   │   ├── mongodb/            # MongoDB connection
-│   │   │   ├── redis/              # Redis and BullMQ connection
-│   │   │   └── tmdb/               # TMDb integration
-│   │   ├── middlewares/            # Error handler, 404, auth middlewares
-│   │   ├── modules/
-│   │   │   ├── auth/               # Authentication, email verification & password reset
-│   │   │   ├── conversations/      # Conversation schemas, persistence & summaries
-│   │   │   ├── favorites/          # User favorites
-│   │   │   ├── movies/             # Movie discovery & TMDb synchronization
-│   │   │   ├── people/             # Cast & crew discovery
-│   │   │   ├── reviews/            # Movie ratings and user reviews
-│   │   │   ├── users/              # User profile
-│   │   │   └── watchlists/         # Watchlist management
-│   │   ├── shared/                 # Shared schemas, validators & utilities
-│   │   ├── app.js                  # Express app configuration
-│   │   └── server.js                # HTTP server and worker startup
+│   │   │   ├── agents/          # AI agent and model setup
+│   │   │   ├── context/         # Context management and summarization
+│   │   │   ├── jobs/            # BullMQ queue and worker
+│   │   │   ├── tools/           # Sensei tool integrations
+│   │   │   ├── ai.controller.js
+│   │   │   ├── ai.rateLimit.js
+│   │   │   ├── ai.routes.js
+│   │   │   └── ai.service.js
+│   │   ├── api/                 # API routing and health endpoint
+│   │   ├── config/              # Environment and proxy configuration
+│   │   ├── integrations/        # MongoDB, Redis, TMDB, Resend
+│   │   ├── middlewares/         # Express middleware
+│   │   ├── modules/             # Application feature modules
+│   │   ├── shared/              # Shared utilities and validation
+│   │   ├── app.js
+│   │   └── server.js
+│   ├── tests/
 │   └── package.json
-├── frontend/                       # Client application
-├── docs/                           # Documentation
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── app/
+│   │   ├── components/
+│   │   ├── features/
+│   │   ├── lib/
+│   │   └── styles/
+│   ├── tests/
+│   ├── index.html
+│   ├── vercel.json
+│   ├── vite.config.ts
+│   └── package.json
+│
+├── .gitignore
 └── README.md
-
 ```
-
----
-
-## API Endpoints Summary (`/api/v1`)
-
-### Health Check
-- `GET /api/v1/health` — API status check
-
-### Authentication (`/api/v1/auth`)
-- `POST /api/v1/auth/register` — Register a new account *(Rate-limited)*
-- `POST /api/v1/auth/login` — Log in and receive access/refresh tokens *(Rate-limited)*
-- `POST /api/v1/auth/refresh` — Refresh access token using HttpOnly refresh cookie
-- `POST /api/v1/auth/logout` — Invalidate refresh token *(Auth required)*
-- `POST /api/v1/auth/verify-email` — Verify account email with verification token *(Rate-limited)*
-- `POST /api/v1/auth/resend-verification` — Resend verification email to an unverified account *(Rate-limited)*
-- `POST /api/v1/auth/forgot-password` — Request a password reset link *(Rate-limited)*
-- `POST /api/v1/auth/reset-password` — Reset password and revoke stored refresh sessions *(Rate-limited)*
-
-### Users (`/api/v1/users`)
-- `GET /api/v1/users/me` — Current user profile *(Auth required)*
-
-### Movies (`/api/v1/movies`)
-- `GET /api/v1/movies/search?query=:q&page=:page` — Search movies
-- `GET /api/v1/movies/trending?page=:page` — Get daily trending movies
-- `GET /api/v1/movies/popular?page=:page` — Get popular movies
-- `GET /api/v1/movies/:id` — Get detailed movie info & credits
-- `GET /api/v1/movies/:id/recommendations?page=:page` — Get recommendations
-
-### People (`/api/v1/people`)
-- `GET /api/v1/people/search?query=:q&page=:page` — Search people
-- `GET /api/v1/people/:id` — Get person details
-- `GET /api/v1/people/:id/credits` — Get person credits
-
-### Favorites (`/api/v1/favorites`) *(Auth required)*
-- `POST /api/v1/favorites/:tmdbId` — Toggle favorite
-- `GET /api/v1/favorites?page=:page` — List user's favorites
-- `GET /api/v1/favorites/:tmdbId` — Check favorite status
-
-### Watchlists (`/api/v1/watchlists`) *(Auth required)*
-- `POST /api/v1/watchlists/:tmdbId` — Toggle watchlist
-- `GET /api/v1/watchlists?page=:page` — List user's watchlist
-- `GET /api/v1/watchlists/:tmdbId` — Check watchlist status
-
-### Reviews (`/api/v1/reviews`)
-- `POST /api/v1/reviews/:tmdbId` — Add a review & rating *(Auth required)*
-- `GET /api/v1/reviews/movie/:tmdbId` — Get reviews for a movie
-- `PATCH /api/v1/reviews/:reviewId` — Update a review *(Auth required)*
-- `DELETE /api/v1/reviews/:reviewId` — Delete a review *(Auth required)*
-
-### AI Assistant (`/api/v1/ai`) *(Auth required)*
-- `POST /api/v1/ai` — Chat with the Kagora AI movie assistant
-
----
 
 ## Getting Started
 
 ### Prerequisites
-- Node.js (v18+)
-- MongoDB instance (local or MongoDB Atlas)
-- TMDb API Read Access Token
-- OpenRouter API Key
 
-### Backend Setup
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Create a `.env` file in `backend/` with the following variables:
-   ```env
-   PORT=5000
-   MONGODB_URI=your_mongodb_connection_string
-   TMDB_ACCESS_TOKEN=your_tmdb_read_access_token
-   OPENROUTER_API_KEY=your_openrouter_api_key
-   JWT_ACCESS_SECRET=your_jwt_access_secret
-   JWT_REFRESH_SECRET=your_jwt_refresh_secret
-   ACCESS_TOKEN_EXPIRY=15m
-   REFRESH_TOKEN_EXPIRY=7d
-   UPSTASH_REDIS_REST_URL=your_upstash_redis_rest_url
-   UPSTASH_REDIS_REST_TOKEN=your_upstash_redis_rest_token
-   REDIS_URL=your_redis_connection_url
-   RESEND_API_KEY=your_resend_api_key
-   CLIENT_URL=http://localhost:5173
-   TRUST_PROXY=false
-   ```
-4. Start the server in development mode:
-   ```bash
-   npm run dev
-   ```
+- Node.js 22.x recommended.
+- MongoDB local instance or MongoDB Atlas cluster.
+- Upstash Redis credentials:
+  - REST URL and token for caching.
+  - TCP/TLS connection URL for BullMQ.
+- TMDB API Read Access Token.
+- OpenRouter API key.
+- Resend API key.
 
-> **Authentication, Proxy & Expiry Notes:**
-> - `TRUST_PROXY` configures Express `trust proxy` explicitly and rejects permissive values like `true`. It defaults to `false` in local development (ignoring client-supplied `X-Forwarded-For` headers), and **must be explicitly set when `NODE_ENV=production`** (e.g. `TRUST_PROXY=1` or `TRUST_PROXY=2` on Render depending on whether Render's Cloudflare edge + internal proxy present 1 or 2 hops in `X-Forwarded-For` — verify the live `req.ip` / `X-Forwarded-For` hop count on Render after deployment).
-> - `REFRESH_TOKEN_EXPIRY` is the single source of truth for both the refresh JWT `exp` claim and the `refreshToken` HttpOnly cookie `maxAge` (e.g. `7d`, `30d`, `12h`, `30m`). Invalid or missing values fail fast on startup.
-> - Resetting a password atomically clears stored refresh tokens in MongoDB and clears the `refreshToken` cookie; any previously issued short-lived stateless access token remains valid until `ACCESS_TOKEN_EXPIRY` expires.
-> - Auth endpoints (`register`, `login`, `verify-email`, `resend-verification`, `forgot-password`, `reset-password`) enforce per-IP rate limiting via `express-rate-limit` using a process-local `MemoryStore` (for multi-instance production deployments, switch to a shared Redis store).
+### 1. Clone the Repository
 
----
+```bash
+git clone https://github.com/yuvraj-9999/kagora.git
+cd kagora
+```
 
-## In Progress
+### 2. Backend Setup
 
-- AI context performance and inference optimization
-- Frontend application
-- AI interaction and UX improvements
-- End-to-end testing and production stabilization
+```bash
+cd backend
+npm install
+```
 
----
+Create a `backend/.env` file using the environment variables listed below.
 
-## More Coming Soon
+```bash
+# Development
+npm run dev
 
-Kagora is actively evolving into a complete AI-powered movie discovery platform.
+# Production
+npm start
 
-New features, improvements, and optimizations are coming very soon, stay tuned for more updates on Kagora.
+# Tests
+npm test
+```
+
+The backend runs on port `5000` by default.
+
+Health endpoint:
+
+```text
+http://localhost:5000/api/v1/health
+```
+
+MongoDB and the Redis TCP/TLS connection used by BullMQ must be reachable when starting the backend.
+
+### 3. Frontend Setup
+
+Open another terminal from the repository root.
+
+```bash
+cd frontend
+npm install
+```
+
+The Vite development server proxies `/api` requests to the local backend by default. See [vite.config.ts](frontend/vite.config.ts) for the configuration.
+
+```bash
+# Development
+npm run dev
+
+# Production build
+npm run build
+
+# Lint
+npm run lint
+
+# Preview production build
+npm run preview
+```
+
+Frontend tests can be run using Node's test runner:
+
+```bash
+node --test tests/senseiRateLimit.test.mjs tests/reviewEligibility.test.mjs tests/catalogueVerdicts.test.mjs
+```
+
+## Environment Variables
+
+Create environment files locally. Never commit secrets or private credentials.
+
+**Important:** Vite exposes variables prefixed with `VITE_` in the browser bundle. Never put API keys, database credentials, or JWT secrets in frontend environment variables.
+
+### Backend: `backend/.env`
+
+| Variable | Purpose |
+|---|---|
+| `PORT` | Server port. Defaults to `5000`. |
+| `NODE_ENV` | Runtime environment, such as `development` or `production`. |
+| `TRUST_PROXY` | Express proxy trust configuration. Production requires an explicit safe value. |
+| `CLIENT_URL` | Canonical frontend origin used for CORS and email links. |
+| `MONGODB_URI` | MongoDB connection string. |
+| `JWT_ACCESS_SECRET` | Secret used to sign access tokens. |
+| `JWT_REFRESH_SECRET` | Separate secret used to sign refresh tokens. |
+| `ACCESS_TOKEN_EXPIRY` | Access token lifetime, such as `15m`. |
+| `REFRESH_TOKEN_EXPIRY` | Refresh token lifetime, such as `7d`. |
+| `TMDB_ACCESS_TOKEN` | TMDB API v4 Read Access Token. |
+| `OPENROUTER_API_KEY` | OpenRouter API key for Sensei. |
+| `UPSTASH_REDIS_REST_URL` | Upstash REST endpoint for caching. |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash REST authentication token. |
+| `REDIS_URL` | Redis TCP/TLS connection URL for BullMQ. |
+| `RESEND_API_KEY` | Resend API key for transactional emails. |
+
+### Frontend: `frontend/.env`
+
+| Variable | Purpose |
+|---|---|
+| `VITE_API_BASE_URL` | Backend API base URL, including `/api/v1`. |
+
+Example:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api/v1
+```
+
+For production, this should point to the deployed backend API.
+
+## API Overview
+
+All API routes are mounted under `/api/v1`.
+
+| Module | Base Path | Access | Capabilities |
+|---|---|---|---|
+| Health | `/health` | Public | API health check |
+| Authentication | `/auth` | Mixed | Registration, login, refresh, logout, email verification, password recovery |
+| Users | `/users` | Protected | Authenticated user profile |
+| Movies | `/movies` | Public | Search, trending, popular, details, credits, recommendations |
+| People | `/people` | Public | People search, details, filmography |
+| Favourites | `/favorites` | Protected | Manage and retrieve favourites |
+| Watchlists | `/watchlists` | Protected | Manage and retrieve watchlists |
+| Reviews | `/reviews` | Mixed | Community reviews and Kagora Dial |
+| Sensei | `/ai` | Protected | Streaming AI conversations and tool calling |
+| Conversations | `/conversations` | Protected | Retrieve and manage saved conversations |
+
+## Security
+
+### Implemented Controls
+
+- **Authentication:** Short-lived access JWTs and rotating refresh tokens.
+- **Refresh-token protection:** Refresh tokens are stored as SHA-256 hashes in MongoDB and issued through HTTP-only cookies.
+- **Password security:** Passwords are hashed using bcrypt. Verification and password-reset tokens are stored as hashes with expiry checks.
+- **Authentication rate limiting:** Dedicated per-IP limits protect registration, login, email verification, and password recovery endpoints.
+- **Sensei rate limiting:** Three independent per-user limits protect AI requests: 5 per minute, 20 per 10 minutes, and 60 per hour.
+- **Proxy validation:** Production proxy configuration rejects permissive trust settings that could allow spoofed forwarded IP addresses.
+- **CORS:** Credentialed requests are restricted to the configured frontend origin.
+- **Input validation:** Request parameters, query strings, and bodies are validated using Zod.
+- **Safe error logging:** Sensitive credentials, tokens, cookies, and authorization data are redacted from logs.
+
+### Planned Security Improvements
+
+- Add Helmet for additional HTTP security headers.
+- Introduce a shared Redis rate-limit store before scaling to multiple backend instances.
+- Add comprehensive startup environment validation.
+- Implement graceful shutdown and connection draining.
+
+## Deployment
+
+### Planned Production Architecture
+
+| Component | Platform | Configuration |
+|---|---|---|
+| Frontend | Vercel | Root: `frontend`, Build: `npm run build`, Output: `dist` |
+| Backend | Render | Root: `backend`, Start: `npm start` |
+| Database | MongoDB Atlas | Production MongoDB connection |
+| Redis | Upstash | REST caching and TLS TCP connection for BullMQ |
+
+The frontend includes a [Vercel SPA rewrite configuration](frontend/vercel.json) to support React Router routes.
+
+### Production Configuration Checklist
+
+Before launching:
+
+1. Configure all backend environment variables in Render.
+2. Set `NODE_ENV=production`.
+3. Configure `TRUST_PROXY` according to the deployed proxy setup.
+4. Configure `CLIENT_URL` and `VITE_API_BASE_URL` with the canonical production origins.
+5. Configure MongoDB Atlas network access and a dedicated database user.
+6. Verify the Resend sending domain and its SPF/DKIM DNS records.
+7. Confirm that the backend health endpoint is accessible.
+8. Test authentication, refresh-cookie behaviour, email flows, movie discovery, and Sensei streaming.
+9. Verify that TMDB images load on the target networks.
+
+The current Resend sender is `noreply@mail.goslings.online`, configured in the [Resend integration](backend/src/integrations/email/resend.js). Verify this sending domain before production use.
+
+**Deployment status:** Production deployment and final smoke testing are pending.
+
+## Roadmap
+
+- Shared Redis-backed rate limiting for horizontal backend scaling.
+- Helmet security headers and additional HTTP hardening.
+- Graceful server shutdown and complete startup configuration validation.
+- Conversation query indexing as stored conversation volume grows.
+- Evaluate a higher-SLA OpenRouter model for production.
+- Investigate an image CDN fallback if regional access to TMDB images becomes unreliable.
+
+## Acknowledgements
+
+- [The Movie Database (TMDB)](https://www.themoviedb.org/) for movie and people metadata.
+- [OpenRouter](https://openrouter.ai/) for AI model access.
+- [Resend](https://resend.com/) for transactional email infrastructure.
+
+Movie metadata and images are provided by TMDB. Kagora is an independent project and is not endorsed or certified by TMDB.
