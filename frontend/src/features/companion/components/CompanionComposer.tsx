@@ -7,6 +7,8 @@ interface CompanionComposerProps {
   draft: string
   isStreaming: boolean
   disabled?: boolean
+  rateLimitMessage?: string | null
+  cooldownSeconds?: number | null
   textareaRef: React.RefObject<HTMLTextAreaElement | null>
   onDraftChange: (value: string) => void
   onSend: () => void
@@ -17,6 +19,8 @@ export function CompanionComposer({
   draft,
   isStreaming,
   disabled = false,
+  rateLimitMessage = null,
+  cooldownSeconds = null,
   textareaRef,
   onDraftChange,
   onSend,
@@ -24,7 +28,14 @@ export function CompanionComposer({
 }: CompanionComposerProps) {
   const trimmedLength = draft.trim().length
   const isTooLong = trimmedLength > MAX_COMPANION_MESSAGE_LENGTH
-  const canSend = !isStreaming && !disabled && trimmedLength > 0 && !isTooLong
+  const isCooldownActive =
+    typeof cooldownSeconds === 'number' && cooldownSeconds > 0
+  const canSend =
+    !isStreaming &&
+    !disabled &&
+    !isCooldownActive &&
+    trimmedLength > 0 &&
+    !isTooLong
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -52,6 +63,21 @@ export function CompanionComposer({
         onSubmit={handleSubmit}
         className="mx-auto w-full max-w-3xl px-4 pt-3 pb-4 sm:px-6 sm:pt-3.5 sm:pb-5"
       >
+        {rateLimitMessage ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-hairline-ember bg-nocturne-surface/85 px-3.5 py-2.5 text-xs leading-relaxed text-moonstone-secondary"
+          >
+            <span>{rateLimitMessage}</span>
+            {isCooldownActive ? (
+              <span className="shrink-0 font-medium tabular-nums text-copper">
+                Available in {cooldownSeconds}s
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
         <div className="rounded-[13px] border border-hairline bg-nocturne-surface/40 px-3.5 py-2 transition-[border-color,background-color] duration-200 hover:border-hairline-verdant focus-within:border-verdant-soft/75 focus-within:bg-nocturne-surface/60">
           <label htmlFor="companion-composer-input" className="sr-only">
             Ask Sensei about films

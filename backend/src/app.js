@@ -18,6 +18,12 @@ export const createApp = ({ trustProxy = resolveTrustProxy() } = {}) => {
         cors({
             origin: env.CLIENT_URL,
             credentials: true,
+            exposedHeaders: [
+                "Retry-After",
+                "RateLimit-Limit",
+                "RateLimit-Remaining",
+                "RateLimit-Reset",
+            ],
         })
     );
 

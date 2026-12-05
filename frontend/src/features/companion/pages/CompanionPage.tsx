@@ -7,7 +7,6 @@ import {
   HiOutlinePlus,
 } from 'react-icons/hi2'
 import {
-  CompanionStreamError,
   isAbortError,
   streamCompanionMessage,
 } from '@/features/companion/api/companion.api'
@@ -25,6 +24,12 @@ import {
   type CompanionActiveStream,
   type CompanionConversation,
 } from '@/features/companion/types/companion.types'
+import {
+  getRateLimitRemainingSeconds,
+  isSenseiRateLimitCooldownActive,
+  resolveCompanionStreamFailure,
+  type SenseiRateLimitState,
+} from '@/features/companion/utils/rateLimit'
 import { queryKeys } from '@/lib/queryKeys'
 
 function normalizePrefillText(raw: string): string {
@@ -78,6 +83,9 @@ export function CompanionPage() {
   const [activeStream, setActiveStream] = useState<CompanionActiveStream | null>(
     null,
   )
+  const [rateLimitState, setRateLimitState] =
+    useState<SenseiRateLimitState | null>(null)
+  const [cooldownNowMs, setCooldownNowMs] = useState(() => Date.now())
   const [liveAnnouncement, setLiveAnnouncement] = useState('')
 
   if (prefillSignature !== null && prefillSignature !== appliedPrefillSig) {
@@ -138,6 +146,34 @@ export function CompanionPage() {
 
   const isStreaming =
     activeStream?.phase === 'thinking' || activeStream?.phase === 'streaming'
+  const remainingCooldownSeconds = getRateLimitRemainingSeconds(
+    rateLimitState,
+    cooldownNowMs,
+  )
+  const isRateLimitCooldownActive = isSenseiRateLimitCooldownActive(
+    rateLimitState,
+    cooldownNowMs,
+  )
+
+  useEffect(() => {
+    const cooldownEndsAtMs = rateLimitState?.cooldownEndsAtMs
+    if (cooldownEndsAtMs === null || cooldownEndsAtMs === undefined) {
+      return
+    }
+
+    const tick = () => {
+      const now = Date.now()
+      setCooldownNowMs(now)
+      if (now >= cooldownEndsAtMs) {
+        setRateLimitState(null)
+      }
+    }
+
+    const timerId = window.setInterval(tick, 500)
+    return () => {
+      window.clearInterval(timerId)
+    }
+  }, [rateLimitState])
 
   const handleSelectConversation = (conversationId: string) => {
     if (conversationId === validConversationId) return
@@ -202,7 +238,8 @@ export function CompanionPage() {
     if (
       !trimmed ||
       trimmed.length > MAX_COMPANION_MESSAGE_LENGTH ||
-      isStreaming
+      isStreaming ||
+      isSenseiRateLimitCooldownActive(rateLimitState)
     ) {
       return
     }
@@ -217,6 +254,7 @@ export function CompanionPage() {
       setDraft('')
     }
 
+    setRateLimitState(null)
     setLiveAnnouncement('Sensei is responding.')
     setActiveStream({
       runId,
@@ -302,22 +340,35 @@ export function CompanionPage() {
         return
       }
 
-      const errorMessage =
-        error instanceof CompanionStreamError
-          ? error.message
-          : 'Could not complete the response. Please try again.'
+      const now = Date.now()
+      const failure = resolveCompanionStreamFailure({
+        error,
+        submittedPrompt: trimmed,
+        currentDraft: draft,
+        nowMs: now,
+      })
 
-      setDraft((currentDraft) => (currentDraft.trim() ? currentDraft : trimmed))
+      setDraft((currentDraft) =>
+        currentDraft.trim() ? currentDraft : failure.restoredDraft,
+      )
+      setLiveAnnouncement(failure.liveAnnouncement)
+
+      if (failure.kind === 'rate_limit') {
+        setActiveStream(null)
+        setCooldownNowMs(now)
+        setRateLimitState(failure.rateLimitState)
+        return
+      }
+
       setActiveStream((prev) =>
         prev && prev.runId === runId
           ? {
               ...prev,
               phase: 'error',
-              errorMessage,
+              errorMessage: failure.errorMessage,
             }
           : prev,
       )
-      setLiveAnnouncement('Response failed.')
       void queryClient.invalidateQueries({
         queryKey: queryKeys.companion.conversations,
       })
@@ -429,6 +480,10 @@ export function CompanionPage() {
           draft={draft}
           isStreaming={isStreaming}
           disabled={isInvalidConversationParam || Boolean(validConversationId && detailQuery.isError)}
+          rateLimitMessage={rateLimitState?.message ?? null}
+          cooldownSeconds={
+            isRateLimitCooldownActive ? remainingCooldownSeconds : null
+          }
           textareaRef={textareaRef}
           onDraftChange={setDraft}
           onSend={() => {
