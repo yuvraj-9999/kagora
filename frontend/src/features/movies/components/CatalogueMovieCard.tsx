@@ -37,14 +37,14 @@ export function CatalogueMovieCard({
   const officialVerdict = getOfficialVerdictConfig(kagoraMeter)
 
   return (
-    <article className="flex flex-col">
+    <article className="flex w-full min-w-0 flex-col">
       <button
         type="button"
         onClick={() => onOpenFilm(movie)}
         aria-label={`Inspect ${movie.title}`}
-        className="group flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-none"
+        className="group flex w-full min-w-0 flex-1 cursor-pointer flex-col text-left focus-visible:outline-none"
       >
-        <div className="relative aspect-[2/3] overflow-hidden rounded-[4px] border border-hairline bg-nocturne-surface transition-[border-color] duration-300 group-hover:border-hairline-verdant group-focus-visible:ring-2 group-focus-visible:ring-verdant-soft">
+        <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[4px] border border-hairline bg-nocturne-surface transition-[border-color] duration-300 group-hover:border-hairline-verdant group-focus-visible:ring-2 group-focus-visible:ring-verdant-soft">
           <CinemaArtworkImage
             url={movie.posterUrl}
             alt={`${movie.title} poster`}
@@ -63,7 +63,7 @@ export function CatalogueMovieCard({
           />
         </div>
 
-        <div className="mt-3">
+        <div className="mt-3 w-full min-w-0">
           <h2 className="line-clamp-1 font-sans text-sm font-medium text-moonstone transition-colors duration-200 group-hover:text-verdant-soft">
             {movie.title}
           </h2>
@@ -94,7 +94,7 @@ export function CatalogueMovieCard({
         </div>
       </button>
 
-      <div className="mt-auto flex items-center gap-2 pt-2.5">
+      <div className="mt-auto flex w-full min-w-0 items-center gap-1.5 pt-2.5 sm:gap-2">
         <button
           type="button"
           disabled={isFavoritePending}
@@ -106,18 +106,18 @@ export function CatalogueMovieCard({
           }
           onClick={() => onToggleFavorite(movie)}
           className={cn(
-            'inline-flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-55',
+            'box-border inline-flex min-h-[38px] min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center gap-1 rounded-[4px] border px-1.5 text-[11px] font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-55 sm:gap-1.5 sm:px-2.5 sm:text-xs',
             isFavorited
               ? 'border-hairline-ember bg-ember-deep/50 text-copper hover:bg-ember-deep/75'
               : 'border-hairline bg-nocturne-surface/80 text-moonstone-muted hover:border-hairline-strong hover:text-moonstone',
           )}
         >
           {isFavorited ? (
-            <PiHeartStraightFill className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <PiHeartStraightFill className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
           ) : (
-            <PiHeartStraight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <PiHeartStraight className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
           )}
-          <span className="truncate">
+          <span className="min-w-0 truncate">
             {isFavoritePending ? 'Saving...' : isFavorited ? 'Favourited' : 'Favourite'}
           </span>
         </button>
@@ -133,18 +133,18 @@ export function CatalogueMovieCard({
           }
           onClick={() => onToggleWatchlist(movie)}
           className={cn(
-            'inline-flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-55',
+            'box-border inline-flex min-h-[38px] min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center gap-1 rounded-[4px] border px-1.5 text-[11px] font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-55 sm:gap-1.5 sm:px-2.5 sm:text-xs',
             isWatchlisted
               ? 'border-hairline-verdant bg-verdant-deep/65 text-verdant-soft hover:bg-verdant/45'
               : 'border-hairline bg-nocturne-surface/80 text-moonstone-muted hover:border-hairline-strong hover:text-moonstone',
           )}
         >
           {isWatchlisted ? (
-            <PiFilmSlateFill className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <PiFilmSlateFill className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
           ) : (
-            <PiFilmSlate className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <PiFilmSlate className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
           )}
-          <span className="truncate">
+          <span className="min-w-0 truncate">
             {isWatchlistPending ? 'Saving...' : isWatchlisted ? 'Watchlisted' : 'Watchlist'}
           </span>
         </button>
