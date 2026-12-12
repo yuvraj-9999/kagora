@@ -6,7 +6,7 @@ Kagora brings movie discovery, personal collections, community reviews, and AI-p
 
 Explore films, build your own cinema library, share your perspective through the **Kagora Dial**, and discover more with **Sensei**, your personal guide to cinema.
 
-**[Explore Kagora](https://kagora.goslings.online/)
+**[Explore Kagora](https://kagora.goslings.online/)**
 
 ---
 
