@@ -1,24 +1,40 @@
 # Kagora | Where Shadows Meet
 
-**Kagora** is a cinematic movie discovery and personal cinema-library platform. It combines TMDB movie and cast information, personal collections, community reviews through the **Kagora Dial**, and **Sensei**, an AI-powered guide to cinema with real-time streaming responses.
+**A cinematic movie discovery and personal cinema-library platform.**
 
-Built around a dark, editorial aesthetic, Kagora brings together film discovery, personal watch history, and community opinions in one place.
+Kagora brings movie discovery, personal collections, community reviews, and AI-powered cinema exploration together in one place.
+
+Explore films, build your own cinema library, share your perspective through the **Kagora Dial**, and discover more with **Sensei**, your personal guide to cinema.
+
+**[Explore Kagora](https://kagora.goslings.online/)** · **[GitHub Repository](https://github.com/yuvraj-9999/kagora)**
+
+---
 
 ## Features
 
 ### Movie Discovery
-- Featured movie spotlight, trending films, popular movies, and paginated search.
-- Detailed movie pages with cast, crew, release dates, runtime, and recommendations.
-- Actor and director search, biographies, and filmographies.
 
-### Personal Collections
-- Save movies to **Favourites** and **Watchlist**.
-- Browse collections through dedicated views and layered poster decks.
-- Manage paginated collection lists.
+A dedicated space to explore cinema, discover new films, and learn more about the people behind them.
 
-### Community Reviews: Kagora Dial
+- Explore trending and popular movies.
+- Search and discover films through paginated results.
+- View detailed movie information, including cast, crew, release dates, runtime, and recommendations.
+- Explore actors and directors through biographies and filmographies.
 
-A categorical review system built around four community verdicts:
+### Personal Cinema Library
+
+A personal space to organize and keep track of the films that matter to you.
+
+- Save movies to Favourites and Watchlist.
+- Create and manage personal collections.
+- Browse saved movies through dedicated collection views.
+- Organize your film library with an interface designed around cinematic artwork.
+
+### Community Reviews | Kagora Dial
+
+Kagora introduces its own categorical review system, designed to capture how people actually feel about a film rather than relying entirely on conventional star ratings.
+
+The Kagora Dial features four distinctive community verdicts:
 
 | Verdict | Meaning |
 |---|---|
@@ -27,115 +43,131 @@ A categorical review system built around four community verdicts:
 | **Certified Banger** | A film the community strongly recommends |
 | **Absolute Cinema** | The highest community verdict |
 
-The Kagora Dial aggregates community verdicts into weighted distribution percentages.
+Community verdicts are aggregated into weighted distribution percentages, providing a collective perspective on each film.
+
+Verdict eligibility evolves with community participation:
 
 - **UNRATED:** No reviews.
 - **PROVISIONAL:** 1 to 4 reviews.
 - **OFFICIAL:** 5 or more reviews.
 
-TMDB audience ratings remain separate from Kagora's community verdicts. Review submissions are also checked against qualifying public release dates.
+TMDB audience ratings remain separate from Kagora's own community verdicts. Review submissions are also checked against qualifying public release dates.
 
-### Sensei: Your Personal Guide to Cinema
-- Conversational AI experience with real-time Server-Sent Events (SSE) streaming.
-- Persistent multi-turn conversation history.
-- 14 tool-calling capabilities for movie discovery, TMDB information, and authenticated user data.
-- Token-budgeted conversation context and background summarization using BullMQ.
-- Per-user rate limits:
-  - 5 requests per minute
-  - 20 requests per 10 minutes
-  - 60 requests per hour
-- Rate-limit handling in the chat interface.
+### Sensei | Your Personal Guide to Cinema
 
-### Authentication
+Sensei is Kagora's AI-powered cinema companion, designed to make film discovery and exploration more conversational.
+
+- Conversational AI experience powered by LangChain and OpenRouter.
+- Real-time response streaming using Server-Sent Events (SSE).
+- Tool calling to interact with movie information and authenticated Kagora features.
+- Persistent multi-turn conversations.
+- Context management and background conversation summarization using BullMQ.
+- Per-user request rate limiting to manage AI usage.
+
+### Authentication & Security
+
+Kagora includes a dedicated authentication system for managing user accounts and protecting application resources.
+
 - User registration and email verification.
-- Login with short-lived access tokens and rotating refresh tokens.
-- HTTP-only refresh cookies.
+- Secure login and token-based sessions.
+- Short-lived access tokens and rotating refresh tokens.
+- HTTP-only refresh-token cookies.
 - Forgot-password and password-reset flows.
-- Refresh-session revocation on logout and password reset.
+- Session revocation on logout and password reset.
+- Request validation and endpoint-specific rate limiting.
+
+---
 
 ## Technology Stack
 
-| Layer | Technologies |
+| Area | Technologies |
 |---|---|
 | Frontend | React 19, TypeScript, Vite |
-| Styling | Tailwind CSS v4, Motion |
-| Routing and State | React Router, TanStack Query, Zustand |
+| Styling & Animation | Tailwind CSS v4, Motion |
+| Routing | React Router |
+| State Management | Zustand, TanStack Query |
 | HTTP Client | Axios |
 | Backend | Node.js, Express 5 |
 | Database | MongoDB, Mongoose |
 | Caching | Upstash Redis |
-| Background Jobs | BullMQ, ioredis |
-| AI | LangChain, OpenRouter |
+| Background Processing | BullMQ, ioredis |
+| AI Integration | LangChain, OpenRouter |
 | Movie Data | TMDB API v3 |
+| Authentication | JWT, bcrypt |
 | Email | Resend |
 | Validation | Zod |
-| Authentication | JWT, bcrypt |
-| Testing | Node.js test runner |
+| Testing | Node.js Test Runner |
 
-### Hosting Stack
-
-The intended production stack is:
-
-- **Frontend:** Vercel
-- **Backend:** Render
-- **Database:** MongoDB Atlas
-- **Redis:** Upstash
-
-Production deployment is currently pending.
+---
 
 ## Architecture
 
-Kagora follows a decoupled client-server architecture. External API credentials, authentication, database operations, and AI orchestration are handled by the backend.
+Kagora follows a decoupled client-server architecture, keeping the frontend, backend, database, and external integrations separate.
+
+The React frontend communicates with the Express backend through REST APIs. The backend manages authentication, business logic, database operations, and integrations with external services.
+
+Sensei uses a streaming communication flow to deliver AI responses incrementally. Redis supports caching and background processing, while BullMQ manages asynchronous conversation summarization.
+
+### High-Level Architecture
 
 ```mermaid
 flowchart TD
-    Browser["React + Vite Frontend"]
-    API["Express 5 Backend"]
-    Auth["Authentication, Validation and Rate Limiting"]
-    Mongo["MongoDB Atlas"]
-    Redis["Upstash Redis REST"]
-    Queue["BullMQ and ioredis"]
+    User["User"]
+    Frontend["React + Vite Frontend"]
+    Backend["Node.js + Express Backend"]
+
+    MongoDB[("MongoDB Atlas")]
+    Redis[("Upstash Redis")]
+    Queue["BullMQ Workers"]
+
     TMDB["TMDB API"]
-    Images["TMDB Image CDN"]
-    AI["OpenRouter and LangChain"]
+    AI["OpenRouter + LangChain"]
     Email["Resend"]
 
-    Browser -->|"REST and SSE"| API
-    Browser -->|"Movie Images"| Images
-    API --> Auth
-    Auth --> Mongo
-    Auth --> Redis
-    Auth --> TMDB
-    Auth --> AI
-    Auth --> Email
-    API --> Queue
-    Queue --> AI
-    Queue --> Mongo
+    User --> Frontend
+    Frontend <-->|"REST APIs / SSE"| Backend
+
+    Backend <--> MongoDB
+    Backend <--> Redis
+    Backend <--> TMDB
+    Backend <--> AI
+    Backend <--> Email
+
+    Backend --> Queue
+    Queue <--> Redis
+    Queue --> MongoDB
 ```
 
 ### Key Design Decisions
 
-- **Backend-managed integrations:** TMDB, OpenRouter, Resend, and database credentials remain server-side.
-- **Caching with fallback:** TMDB responses are cached using Upstash Redis. If the cache is unavailable, requests can fall back to TMDB.
+- **Separation of concerns:** Frontend presentation, backend business logic, and external integrations are handled independently.
+- **Backend-managed integrations:** External API credentials and sensitive application operations remain server-side.
+- **Caching:** TMDB responses are cached through Redis to reduce repeated external API requests.
 - **Persistent conversations:** Sensei conversations and messages are stored in MongoDB.
-- **Background summarization:** BullMQ processes older conversation context asynchronously.
-- **Streaming responses:** Sensei uses SSE to deliver responses incrementally and supports stopping generation when the client disconnects.
+- **Background processing:** BullMQ handles conversation summarization outside the user-facing request flow.
+- **Streaming:** Server-Sent Events allow Sensei to deliver responses incrementally.
 
-## Repository Structure
+---
+
+## Project Structure
+
+Kagora is organized into separate frontend and backend applications, with feature-oriented modules and dedicated integration layers.
 
 ```text
 kagora/
+│
 ├── backend/
 │   ├── src/
 │   │   ├── ai/
-│   │   │   ├── agents/          # AI agent and model setup
-│   │   │   ├── context/         # Context management and summarization
-│   │   │   ├── jobs/            # BullMQ queue and worker
+│   │   │   ├── agents/          # AI agent and model configuration
+│   │   │   ├── context/         # Conversation context and summarization
+│   │   │   ├── jobs/            # Background queues and workers
 │   │   │   ├── tools/           # Sensei tool integrations
 │   │   │   ├── ai.controller.js
 │   │   │   ├── ai.rateLimit.js
 │   │   │   ├── ai.routes.js
 │   │   │   └── ai.service.js
+│   │   │
 │   │   ├── api/                 # API routing and health endpoint
 │   │   ├── config/              # Environment and proxy configuration
 │   │   ├── integrations/        # MongoDB, Redis, TMDB, Resend
@@ -144,17 +176,19 @@ kagora/
 │   │   ├── shared/              # Shared utilities and validation
 │   │   ├── app.js
 │   │   └── server.js
+│   │
 │   ├── tests/
 │   └── package.json
 │
 ├── frontend/
 │   ├── public/
 │   ├── src/
-│   │   ├── app/
-│   │   ├── components/
-│   │   ├── features/
-│   │   ├── lib/
-│   │   └── styles/
+│   │   ├── app/                 # Application setup and routing
+│   │   ├── components/          # Shared UI components
+│   │   ├── features/             # Feature-specific modules
+│   │   ├── lib/                  # Shared utilities and clients
+│   │   └── styles/               # Global styles
+│   │
 │   ├── tests/
 │   ├── index.html
 │   ├── vercel.json
@@ -165,18 +199,25 @@ kagora/
 └── README.md
 ```
 
+---
+
 ## Getting Started
+
+Follow these steps to run Kagora locally.
 
 ### Prerequisites
 
-- Node.js 22.x recommended.
+Make sure you have the following:
+
+- Node.js 22.x or later.
+- npm.
 - MongoDB local instance or MongoDB Atlas cluster.
-- Upstash Redis credentials:
-  - REST URL and token for caching.
-  - TCP/TLS connection URL for BullMQ.
+- Upstash Redis account.
 - TMDB API Read Access Token.
 - OpenRouter API key.
 - Resend API key.
+
+Upstash Redis requires both REST credentials for caching and a TCP/TLS connection URL for BullMQ.
 
 ### 1. Clone the Repository
 
@@ -185,189 +226,146 @@ git clone https://github.com/yuvraj-9999/kagora.git
 cd kagora
 ```
 
-### 2. Backend Setup
+### 2. Configure the Backend
+
+Navigate to the backend directory:
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `backend/.env` file using the environment variables listed below.
+Create a `.env` file inside the `backend` directory and configure the required environment variables.
+
+Start the backend development server:
 
 ```bash
-# Development
 npm run dev
-
-# Production
-npm start
-
-# Tests
-npm test
 ```
 
 The backend runs on port `5000` by default.
 
-Health endpoint:
+Health check:
 
 ```text
 http://localhost:5000/api/v1/health
 ```
 
-MongoDB and the Redis TCP/TLS connection used by BullMQ must be reachable when starting the backend.
+### 3. Configure the Frontend
 
-### 3. Frontend Setup
-
-Open another terminal from the repository root.
+Open another terminal from the repository root:
 
 ```bash
 cd frontend
 npm install
 ```
 
-The Vite development server proxies `/api` requests to the local backend by default. See [vite.config.ts](frontend/vite.config.ts) for the configuration.
-
-```bash
-# Development
-npm run dev
-
-# Production build
-npm run build
-
-# Lint
-npm run lint
-
-# Preview production build
-npm run preview
-```
-
-Frontend tests can be run using Node's test runner:
-
-```bash
-node --test tests/senseiRateLimit.test.mjs tests/reviewEligibility.test.mjs tests/catalogueVerdicts.test.mjs
-```
-
-## Environment Variables
-
-Create environment files locally. Never commit secrets or private credentials.
-
-**Important:** Vite exposes variables prefixed with `VITE_` in the browser bundle. Never put API keys, database credentials, or JWT secrets in frontend environment variables.
-
-### Backend: `backend/.env`
-
-| Variable | Purpose |
-|---|---|
-| `PORT` | Server port. Defaults to `5000`. |
-| `NODE_ENV` | Runtime environment, such as `development` or `production`. |
-| `TRUST_PROXY` | Express proxy trust configuration. Production requires an explicit safe value. |
-| `CLIENT_URL` | Canonical frontend origin used for CORS and email links. |
-| `MONGODB_URI` | MongoDB connection string. |
-| `JWT_ACCESS_SECRET` | Secret used to sign access tokens. |
-| `JWT_REFRESH_SECRET` | Separate secret used to sign refresh tokens. |
-| `ACCESS_TOKEN_EXPIRY` | Access token lifetime, such as `15m`. |
-| `REFRESH_TOKEN_EXPIRY` | Refresh token lifetime, such as `7d`. |
-| `TMDB_ACCESS_TOKEN` | TMDB API v4 Read Access Token. |
-| `OPENROUTER_API_KEY` | OpenRouter API key for Sensei. |
-| `UPSTASH_REDIS_REST_URL` | Upstash REST endpoint for caching. |
-| `UPSTASH_REDIS_REST_TOKEN` | Upstash REST authentication token. |
-| `REDIS_URL` | Redis TCP/TLS connection URL for BullMQ. |
-| `RESEND_API_KEY` | Resend API key for transactional emails. |
-
-### Frontend: `frontend/.env`
-
-| Variable | Purpose |
-|---|---|
-| `VITE_API_BASE_URL` | Backend API base URL, including `/api/v1`. |
-
-Example:
+Create a `.env` file inside the `frontend` directory.
 
 ```env
 VITE_API_BASE_URL=http://localhost:5000/api/v1
 ```
 
-For production, this should point to the deployed backend API.
+Start the frontend development server:
 
-## API Overview
+```bash
+npm run dev
+```
 
-All API routes are mounted under `/api/v1`.
+Vite runs the frontend locally and uses the configured development proxy for API requests.
 
-| Module | Base Path | Access | Capabilities |
-|---|---|---|---|
-| Health | `/health` | Public | API health check |
-| Authentication | `/auth` | Mixed | Registration, login, refresh, logout, email verification, password recovery |
-| Users | `/users` | Protected | Authenticated user profile |
-| Movies | `/movies` | Public | Search, trending, popular, details, credits, recommendations |
-| People | `/people` | Public | People search, details, filmography |
-| Favourites | `/favorites` | Protected | Manage and retrieve favourites |
-| Watchlists | `/watchlists` | Protected | Manage and retrieve watchlists |
-| Reviews | `/reviews` | Mixed | Community reviews and Kagora Dial |
-| Sensei | `/ai` | Protected | Streaming AI conversations and tool calling |
-| Conversations | `/conversations` | Protected | Retrieve and manage saved conversations |
+---
 
-## Security
+## Environment Variables
 
-### Implemented Controls
+Kagora uses environment variables to configure database connections, authentication, external services, and application URLs.
 
-- **Authentication:** Short-lived access JWTs and rotating refresh tokens.
-- **Refresh-token protection:** Refresh tokens are stored as SHA-256 hashes in MongoDB and issued through HTTP-only cookies.
-- **Password security:** Passwords are hashed using bcrypt. Verification and password-reset tokens are stored as hashes with expiry checks.
-- **Authentication rate limiting:** Dedicated per-IP limits protect registration, login, email verification, and password recovery endpoints.
-- **Sensei rate limiting:** Three independent per-user limits protect AI requests: 5 per minute, 20 per 10 minutes, and 60 per hour.
-- **Proxy validation:** Production proxy configuration rejects permissive trust settings that could allow spoofed forwarded IP addresses.
-- **CORS:** Credentialed requests are restricted to the configured frontend origin.
-- **Input validation:** Request parameters, query strings, and bodies are validated using Zod.
-- **Safe error logging:** Sensitive credentials, tokens, cookies, and authorization data are redacted from logs.
+### Backend | `backend/.env`
 
-### Planned Security Improvements
+| Variable | Description |
+|---|---|
+| `PORT` | Backend server port. Defaults to `5000`. |
+| `NODE_ENV` | Application environment. |
+| `TRUST_PROXY` | Express proxy trust configuration. |
+| `CLIENT_URL` | Frontend origin used for CORS and email links. |
+| `MONGODB_URI` | MongoDB connection string. |
+| `JWT_ACCESS_SECRET` | Access token signing secret. |
+| `JWT_REFRESH_SECRET` | Refresh token signing secret. |
+| `ACCESS_TOKEN_EXPIRY` | Access token lifetime. |
+| `REFRESH_TOKEN_EXPIRY` | Refresh token lifetime. |
+| `TMDB_ACCESS_TOKEN` | TMDB API access token. |
+| `OPENROUTER_API_KEY` | OpenRouter API key for Sensei. |
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST endpoint. |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis authentication token. |
+| `REDIS_URL` | Redis TCP/TLS connection URL for BullMQ. |
+| `RESEND_API_KEY` | Resend API key for transactional emails. |
 
-- Add Helmet for additional HTTP security headers.
-- Introduce a shared Redis rate-limit store before scaling to multiple backend instances.
-- Add comprehensive startup environment validation.
-- Implement graceful shutdown and connection draining.
+### Frontend | `frontend/.env`
+
+| Variable | Description |
+|---|---|
+| `VITE_API_BASE_URL` | Backend API base URL, including `/api/v1`. |
+
+**Important:** Vite exposes variables prefixed with `VITE_` in the browser bundle. Never store API keys, database credentials, or JWT secrets in frontend environment variables.
+
+---
+
+## Testing
+
+Kagora includes tests for important backend and application logic.
+
+Run the backend test suite:
+
+```bash
+cd backend
+npm test
+```
+
+Frontend linting and production build:
+
+```bash
+cd frontend
+
+npm run lint
+npm run build
+```
+
+Selected frontend tests can be executed using Node's test runner:
+
+```bash
+node --test tests/senseiRateLimit.test.mjs tests/reviewEligibility.test.mjs tests/catalogueVerdicts.test.mjs
+```
+
+---
 
 ## Deployment
 
-### Planned Production Architecture
+Kagora uses a separate deployment setup for its frontend, backend, database, and Redis infrastructure.
 
-| Component | Platform | Configuration |
+| Component | Platform | Production URL |
 |---|---|---|
-| Frontend | Vercel | Root: `frontend`, Build: `npm run build`, Output: `dist` |
-| Backend | Render | Root: `backend`, Start: `npm start` |
-| Database | MongoDB Atlas | Production MongoDB connection |
-| Redis | Upstash | REST caching and TLS TCP connection for BullMQ |
+| Frontend | Vercel | [kagora.goslings.online](https://kagora.goslings.online/) |
+| Backend | Render | [api.goslings.online](https://api.goslings.online/) |
+| Database | MongoDB Atlas | Managed database |
+| Redis | Upstash | Managed Redis |
 
-The frontend includes a [Vercel SPA rewrite configuration](frontend/vercel.json) to support React Router routes.
+The frontend and backend use separate custom domains under the same root domain.
 
-### Production Configuration Checklist
+The backend exposes a health endpoint at:
 
-Before launching:
+```text
+https://api.goslings.online/api/v1/health
+```
 
-1. Configure all backend environment variables in Render.
-2. Set `NODE_ENV=production`.
-3. Configure `TRUST_PROXY` according to the deployed proxy setup.
-4. Configure `CLIENT_URL` and `VITE_API_BASE_URL` with the canonical production origins.
-5. Configure MongoDB Atlas network access and a dedicated database user.
-6. Verify the Resend sending domain and its SPF/DKIM DNS records.
-7. Confirm that the backend health endpoint is accessible.
-8. Test authentication, refresh-cookie behaviour, email flows, movie discovery, and Sensei streaming.
-9. Verify that TMDB images load on the target networks.
-
-The current Resend sender is `noreply@mail.goslings.online`, configured in the [Resend integration](backend/src/integrations/email/resend.js). Verify this sending domain before production use.
-
-**Deployment status:** Production deployment and final smoke testing are pending.
-
-## Roadmap
-
-- Shared Redis-backed rate limiting for horizontal backend scaling.
-- Helmet security headers and additional HTTP hardening.
-- Graceful server shutdown and complete startup configuration validation.
-- Conversation query indexing as stored conversation volume grows.
-- Evaluate a higher-SLA OpenRouter model for production.
-- Investigate an image CDN fallback if regional access to TMDB images becomes unreliable.
+---
 
 ## Acknowledgements
 
+Kagora uses the following services and platforms:
+
 - [The Movie Database (TMDB)](https://www.themoviedb.org/) for movie and people metadata.
 - [OpenRouter](https://openrouter.ai/) for AI model access.
+- [LangChain](https://www.langchain.com/) for AI application orchestration.
 - [Resend](https://resend.com/) for transactional email infrastructure.
 
 Movie metadata and images are provided by TMDB. Kagora is an independent project and is not endorsed or certified by TMDB.
