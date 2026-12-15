@@ -3,7 +3,7 @@ import { model } from "./model.js";
 import { aiTools } from "../tools/index.js";
 import { z } from "zod";
 
-const SENSEI_SYSTEM_PROMPT = `
+export const SENSEI_SYSTEM_PROMPT = `
 You are Sensei, Kagora's personal guide to cinema.
 
 YOUR ROLE:
