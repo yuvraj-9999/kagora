@@ -9,6 +9,7 @@ import {
 } from "../modules/conversations/conversation.service.js";
 import { summarizationQueue } from "./jobs/summarization.queue.js";
 import AppError from "../shared/errors/AppError.js";
+import { createOutputGuard } from "./guardrails/output.guard.js";
 
 const extractChunkText = (chunk) => {
     if (!isAIMessageChunk(chunk)) {
@@ -71,6 +72,8 @@ export const runAI = async (
         }
     );
 
+    const outputGuard = createOutputGuard();
+
     let fullResponse = "";
 
     for await (const [chunk, metadata] of stream) {
@@ -87,10 +90,19 @@ export const runAI = async (
             continue;
         }
 
-        fullResponse += text;
+        const guarded = outputGuard.push(text);
+
+        if (guarded.blocked){
+            break;
+        }
+        if (!guarded.safeText){
+            continue;
+        }
+
+        fullResponse += guarded.safeText;
 
         if (onChunk) {
-            await onChunk(text);
+            await onChunk(guarded.safeText);
         }
     }
 
@@ -101,6 +113,31 @@ export const runAI = async (
             aborted: true,
         };
     }
+
+    if (outputGuard.isBlocked()) {
+        throw new AppError(
+            "Sensei couldn't safely complete this response. Please try again.",
+            502
+        );
+    }
+
+    const finalChunk = outputGuard.flush();
+
+     if (finalChunk.blocked) {
+        throw new AppError(
+            "Sensei couldn't safely complete this response. Please try again.",
+            502
+        );
+    }
+
+    if (finalChunk.safeText) {
+        fullResponse += finalChunk.safeText;
+
+        if (onChunk) {
+            await onChunk(finalChunk.safeText);
+        }
+    }
+
 
     if (!fullResponse.trim()) {
         throw new AppError("Failed to generate response.", 502);
